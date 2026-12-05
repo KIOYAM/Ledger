@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { Bot, Search, ShieldCheck } from 'lucide-react';
 import type { TaskCategory, TaskNode, TaskStatus } from '../types';
 import { STATUS_META, accentFor, categoryLabel, isMixed } from '../lib/meta';
-import { formatDateTime } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { StatusGlyph } from './TaskNodeCard';
 
 type CategoryFilter = 'all' | 'bugfix' | 'enhancement' | 'mixed' | 'refactor' | 'docs' | 'chore';
@@ -32,6 +34,32 @@ export interface KanbanProps {
 export default function Kanban({ nodes, onSelect }: KanbanProps) {
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [search, setSearch] = useState('');
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  // A filter is a new answer to the same question, so the cards it returns
+  // arrive together rather than snapping into place. Never on first paint.
+  const settled = useRef(false);
+  useGSAP(
+    () => {
+      if (!settled.current) {
+        settled.current = true;
+        return;
+      }
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-kanban-card]', {
+          y: 7,
+          opacity: 0,
+          duration: 0.24,
+          stagger: { each: 0.012, from: 'start' },
+          ease: 'power2.out',
+          clearProps: 'opacity,transform',
+        });
+      });
+      return () => media.revert();
+    },
+    { dependencies: [filter, search], scope: gridRef }
+  );
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -99,7 +127,10 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
         </span>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4">
+      <div
+        ref={gridRef}
+        className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4"
+      >
         {COLUMNS.map((column) => {
           const items = filtered
             .filter((node) => node.status === column.status)
@@ -114,11 +145,11 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
           return (
             <section
               key={column.status}
-              className="flex min-h-[240px] flex-col overflow-hidden rounded-[10px] border border-pulse-hairline bg-pulse-panel"
+              className="flex min-h-[240px] flex-col rounded-[10px] bg-pulse-canvas"
             >
-              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline bg-pulse-panel-raised px-3 py-2">
+              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline px-3 py-2">
                 <StatusGlyph status={column.status} />
-                <h2 className="truncate text-caption font-semibold uppercase tracking-[0.06em] text-pulse-ink-2">
+                <h2 className="truncate text-caption font-semibold text-pulse-ink-2">
                   {column.title}
                 </h2>
                 <span
@@ -157,8 +188,9 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
   return (
     <button
       type="button"
+      data-kanban-card
       onClick={() => onSelect(node.id)}
-      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel p-2.5 text-left transition-[border-color,box-shadow] duration-fast ease-craft hover:border-pulse-hairline-strong hover:shadow-[0_8px_20px_-16px_rgba(0,0,0,0.55)]"
+      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel p-2.5 text-left transition-[border-color,box-shadow,transform] duration-fast ease-craft motion-safe:hover:-translate-y-px hover:border-pulse-hairline-strong hover:shadow-[0_8px_20px_-16px_rgba(0,0,0,0.55)]"
       style={{
         borderStyle: node.status === 'pending' ? 'dashed' : 'solid',
         boxShadow: `inset 2px 0 0 ${accent}`,
@@ -176,7 +208,7 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
         </span>
         <span className="ml-auto flex items-center gap-1 font-mono text-micro text-pulse-ink-3">
           {node.proof?.verified && <ShieldCheck size={10} className="text-pulse-ok" aria-hidden="true" />}
-          {formatDateTime(node.timestamps.completedAt ?? node.timestamps.createdAt).split(' · ')[0]}
+          {formatDate(node.timestamps.completedAt ?? node.timestamps.createdAt)}
         </span>
       </div>
 
@@ -187,7 +219,7 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
       )}
       {node.status === 'pending' && status.dashed && node.impactAreas.length > 0 && (
         <p className="mt-2 truncate font-mono text-micro text-pulse-ink-3">
-          {node.impactAreas.slice(0, 2).join(' · ')}
+          {node.impactAreas.slice(0, 2).join(', ')}
         </p>
       )}
     </button>
