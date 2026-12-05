@@ -54,6 +54,16 @@ function categoryArray(): Record<string, unknown> {
   return { type: 'array', items: { type: 'string', enum: CATEGORY_ENUM }, minItems: 1 };
 }
 
+const MILESTONE_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string', description: 'Concrete, checkable step of this task.' },
+    done: { type: 'boolean', description: 'Defaults to false at start and true at completion.' },
+  },
+  required: ['title'],
+  additionalProperties: false,
+};
+
 const SUGGESTED_TASK_SCHEMA = {
   type: 'object',
   properties: {
@@ -153,6 +163,12 @@ export function getToolDefinitions(): ToolDefinition[] {
             items: { type: 'string' },
             description: 'Modules/features this task can affect.',
           },
+          milestones: {
+            type: 'array',
+            items: MILESTONE_SCHEMA,
+            description:
+              'Optional plan for this task. Naming the steps up front lets the dashboard report how much is actually left instead of guessing.',
+          },
         },
         required: ['title', 'reason', 'categories', 'agentTool'],
         additionalProperties: false,
@@ -179,6 +195,12 @@ export function getToolDefinitions(): ToolDefinition[] {
             type: 'array',
             items: SUGGESTED_TASK_SCHEMA,
             description: 'Follow-up work discovered while doing this task. Each becomes a pending node.',
+          },
+          milestones: {
+            type: 'array',
+            items: MILESTONE_SCHEMA,
+            description:
+              'Final milestone state for this task. Omit to close every declared milestone; pass `done: false` to keep unfinished steps open.',
           },
           proof: {
             type: 'object',

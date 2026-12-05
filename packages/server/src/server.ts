@@ -24,12 +24,15 @@ import {
 import {
   applyConnectorPlan,
   detectTools,
+  discoverSkills,
+  injectPulseGraphSkill,
   planConnector,
   recordConnectorAudit,
   type DetectedTool,
 } from '@pulsegraph/connectors';
 import { EventHub, HttpError, assertLocalRequest, openBrowser, readJsonBody, sendJson, serveFile } from './http.js';
 import { AuthGate, renderLoginPage } from './auth-gate.js';
+import { buildWorkspace, searchWorkspace } from './workspace.js';
 
 export interface ServerOptions {
   projectRoot: string;
@@ -192,6 +195,20 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return;
     }
 
+    if (path === '/api/workspace' && method === 'GET') {
+      sendJson(res, 200, await buildWorkspace(state.storage.getProjectRoot()));
+      return;
+    }
+
+    if (path === '/api/workspace/search' && method === 'GET') {
+      const query = url.searchParams.get('q') ?? '';
+      sendJson(res, 200, {
+        query,
+        results: await searchWorkspace(state.storage.getProjectRoot(), query),
+      });
+      return;
+    }
+
     if (path === '/api/attach' && method === 'POST') {
       assertLocalRequest(req);
       const body = await readJsonBody(req);
@@ -269,6 +286,48 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         ...(options.platform ? { platform: options.platform } : {}),
       });
       sendJson(res, 200, { tools });
+      return;
+    }
+
+    if (path === '/api/skills' && method === 'GET') {
+      sendJson(
+        res,
+        200,
+        await discoverSkills({
+          projectPath: state.storage.getProjectRoot(),
+          homeDir: options.homeDir,
+          platform: options.platform,
+        })
+      );
+      return;
+    }
+
+    if (path === '/api/skills/inject' && method === 'POST') {
+      assertLocalRequest(req);
+      const body = await readJsonBody(req);
+      const scope = body.scope === 'global' ? 'global' : 'project';
+      if (body.approved !== true) {
+        throw new HttpError(
+          400,
+          'APPROVAL_REQUIRED',
+          'Skill injection writes files, so it needs approved: true from an explicit user action.'
+        );
+      }
+      const toolIds = Array.isArray(body.toolIds)
+        ? (body.toolIds.filter((id): id is DetectedTool['id'] => typeof id === 'string') as DetectedTool['id'][])
+        : undefined;
+      sendJson(
+        res,
+        200,
+        await injectPulseGraphSkill({
+          projectPath: state.storage.getProjectRoot(),
+          scope,
+          approved: true,
+          homeDir: options.homeDir,
+          platform: options.platform,
+          ...(toolIds ? { toolIds } : {}),
+        })
+      );
       return;
     }
 

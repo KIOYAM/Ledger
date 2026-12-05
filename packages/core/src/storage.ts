@@ -333,6 +333,7 @@ export class PulseGraphStorage {
     parentNodeId?: string;
     agentTool: string;
     affectedModules?: string[];
+    milestones?: Array<{ title: string; done?: boolean }>;
   }): Promise<TaskNode> {
     return this.enqueue(async () => {
       await this.initialize();
@@ -357,6 +358,12 @@ export class PulseGraphStorage {
         workDone: '',
         filesTouched: [],
         impactAreas: input.affectedModules ?? [],
+        milestones: (input.milestones ?? []).map((milestone) => ({
+          id: this.nextId(),
+          title: milestone.title,
+          done: milestone.done ?? false,
+          ...(milestone.done ? { doneAt: timestamp } : {}),
+        })),
         timestamps: { createdAt: timestamp, startedAt: timestamp },
         ...(input.parentNodeId ? { parentNodeId: input.parentNodeId } : {}),
       });
@@ -400,6 +407,22 @@ export class PulseGraphStorage {
         );
       }
 
+      // A task that was never started has no start time, so completing it would
+      // fabricate a timeline entry. Refuse instead of silently inventing one.
+      if (node.status === 'pending') {
+        throw new PulseGraphError(
+          'STATE_ERROR',
+          `Task ${node.id} is still pending and was never started. Call start_task (or start exactly this node) before completing it, so the timeline records a real start time.`
+        );
+      }
+
+      if (node.status === 'completed') {
+        throw new PulseGraphError(
+          'STATE_ERROR',
+          `Task ${node.id} is already completed. Its proof is frozen; start a new task for further work.`
+        );
+      }
+
       const proofCheck = evaluateProof(input.proof);
       if (!proofCheck.ok) {
         const rejectedAt = this.now();
@@ -426,6 +449,12 @@ export class PulseGraphStorage {
         categories: input.categories,
         filesTouched: uniq(input.filesTouched),
         impactAreas: uniq(input.impactAreas),
+        milestones: mergeMilestones(
+          node.milestones ?? [],
+          input.milestones,
+          timestamp,
+          () => this.nextId()
+        ),
         timestamps: {
           ...node.timestamps,
           completedAt: timestamp,
@@ -778,6 +807,39 @@ export class PulseGraphStorage {
  * Validates a raw proof payload against the hard gate.
  * Exported so the MCP layer and tests share one definition of "valid proof".
  */
+/**
+ * Completion is the one place milestones move. Without an explicit list every
+ * declared milestone is closed; with one, the list is authoritative and known
+ * ids are preserved so history stays stable across edits.
+ */
+function mergeMilestones(
+  existing: TaskNode['milestones'],
+  incoming: Array<{ title: string; done?: boolean }> | undefined,
+  timestamp: string,
+  nextId: () => string
+): TaskNode['milestones'] {
+  const byTitle = new Map((existing ?? []).map((milestone) => [milestone.title.toLowerCase(), milestone]));
+
+  if (!incoming || incoming.length === 0) {
+    return (existing ?? []).map((milestone) => ({
+      ...milestone,
+      done: true,
+      doneAt: milestone.doneAt ?? timestamp,
+    }));
+  }
+
+  return incoming.map((milestone) => {
+    const previous = byTitle.get(milestone.title.toLowerCase());
+    const done = milestone.done ?? true;
+    return {
+      id: previous?.id ?? nextId(),
+      title: milestone.title,
+      done,
+      ...(done ? { doneAt: previous?.doneAt ?? timestamp } : {}),
+    };
+  });
+}
+
 export function evaluateProof(
   raw: unknown
 ): { ok: true; proof: Proof } | { ok: false; reason: string; guidance: string } {

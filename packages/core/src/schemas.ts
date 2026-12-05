@@ -135,6 +135,25 @@ export const ProofSchema = z.object({
 });
 export type Proof = z.infer<typeof ProofSchema>;
 
+/**
+ * A milestone is the declared sub-work of one task. It is optional: tasks that
+ * carry none fall back to stage-derived progress, so existing logs stay valid.
+ */
+export const MilestoneSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().min(1).max(300),
+  done: z.boolean().default(false),
+  doneAt: isoDateTime.optional(),
+});
+export type Milestone = z.infer<typeof MilestoneSchema>;
+
+/** Input shape: the agent supplies titles, the store owns ids and timestamps. */
+export const MilestoneInputSchema = z.object({
+  title: z.string().min(1).max(300),
+  done: z.boolean().optional(),
+});
+export type MilestoneInput = z.infer<typeof MilestoneInputSchema>;
+
 // ============================================================================
 // Graph entities
 // ============================================================================
@@ -150,6 +169,8 @@ export const TaskNodeSchema = z.object({
   workDone: z.string().max(20000).default(''),
   filesTouched: z.array(z.string().max(1000)).default([]),
   impactAreas: z.array(z.string().max(500)).default([]),
+  /** Declared sub-work. Evidence of "how much is left", not a separate entity. */
+  milestones: z.array(MilestoneSchema).max(50).default([]),
   timestamps: TimestampsSchema,
   proof: ProofSchema.optional(),
   parentNodeId: z.string().uuid().optional(),
@@ -301,6 +322,8 @@ export const StartTaskInputSchema = z.object({
   parentNodeId: z.string().uuid().optional(),
   agentTool: z.string().min(1).max(80),
   affectedModules: z.array(z.string().max(500)).default([]),
+  /** Optional plan: naming the steps up front is what makes progress countable. */
+  milestones: z.array(MilestoneInputSchema).max(50).default([]),
 });
 export type StartTaskInput = z.infer<typeof StartTaskInputSchema>;
 
@@ -318,6 +341,8 @@ export const CompleteTaskInputSchema = z.object({
   filesTouched: z.array(z.string().max(1000)).default([]),
   impactAreas: z.array(z.string().max(500)).default([]),
   suggestedNextTasks: z.array(SuggestedTaskSchema).default([]),
+  /** Final milestone state. Omitted milestones are marked done on completion. */
+  milestones: z.array(MilestoneInputSchema).max(50).optional(),
   proof: z.unknown().optional(),
 });
 export type CompleteTaskInput = z.infer<typeof CompleteTaskInputSchema>;
@@ -399,6 +424,53 @@ export function categoryColor(categories: TaskCategory[]): string {
   if (categories.includes('refactor')) return '#f59e0b';
   if (categories.includes('docs')) return '#06b6d4';
   return '#64748b';
+}
+
+export interface TaskProgress {
+  /** `milestones` when the task declared them, otherwise a stage estimate. */
+  source: 'milestones' | 'stage';
+  done: number;
+  total: number;
+  percent: number;
+  pending: number;
+  pendingTitles: string[];
+}
+
+const STAGE_PERCENT: Record<TaskStatus, number> = {
+  pending: 0,
+  in_progress: 45,
+  awaiting_proof: 70,
+  completed: 85,
+};
+
+/**
+ * How much of a task is actually finished.
+ *
+ * Declared milestones win. Without them the percentage is a stage estimate, so
+ * the UI can always answer "how much is left" without inventing work: an
+ * unproven completion is 85%, never 100%.
+ */
+export function taskProgress(
+  node: Pick<TaskNode, 'milestones' | 'status' | 'proof'>
+): TaskProgress {
+  const milestones = node.milestones ?? [];
+  if (milestones.length > 0) {
+    const doneMilestones = milestones.filter((milestone) => milestone.done);
+    const done = doneMilestones.length;
+    const total = milestones.length;
+    return {
+      source: 'milestones',
+      done,
+      total,
+      percent: Math.round((done / total) * 100),
+      pending: total - done,
+      pendingTitles: milestones.filter((milestone) => !milestone.done).map((m) => m.title),
+    };
+  }
+
+  const percent =
+    node.status === 'completed' && node.proof?.verified ? 100 : STAGE_PERCENT[node.status];
+  return { source: 'stage', done: 0, total: 0, percent, pending: 0, pendingTitles: [] };
 }
 
 export function statusColor(status: TaskStatus): string {
