@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <title>PulseGraph — Agent Project Tracker</title>
+    <script>
+      // Applies the saved theme before first paint so there is no flash.
+      try {
+        var stored = window.localStorage.getItem('pulsegraph.theme.v1');
+        if (stored) {
+          var theme = JSON.parse(stored);
+          var root = document.documentElement;
+          if (theme.surface) root.dataset.surface = theme.surface;
+          if (theme.accent) root.dataset.accent = theme.accent;
+          if (theme.motion) root.dataset.motion = theme.motion;
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body class="bg-[#070b14] text-slate-100 antialiased">
     <div id="root"></div>

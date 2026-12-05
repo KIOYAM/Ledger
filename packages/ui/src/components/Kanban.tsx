@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Bot, Clock, Search, ShieldCheck, ClipboardList } from 'lucide-react';
+import { Bot, Search, ShieldCheck } from 'lucide-react';
 import type { TaskCategory, TaskNode, TaskStatus } from '../types';
-import { CATEGORY_META, STATUS_META, accentFor, categoryLabel, isMixed } from '../lib/meta';
+import { STATUS_META, accentFor, categoryLabel, isMixed } from '../lib/meta';
 import { formatDateTime } from '../lib/format';
+import { StatusGlyph } from './TaskNodeCard';
 
 type CategoryFilter = 'all' | 'bugfix' | 'enhancement' | 'mixed' | 'refactor' | 'docs' | 'chore';
 
-const COLUMNS: Array<{ status: TaskStatus; title: string; hint: string }> = [
-  { status: 'pending', title: 'Pending / Suggested', hint: 'queued work and AI follow-ups' },
-  { status: 'in_progress', title: 'In Progress', hint: 'claimed by an agent' },
-  { status: 'awaiting_proof', title: 'Awaiting Proof', hint: 'completion was refused' },
-  { status: 'completed', title: 'Completed', hint: 'verified with evidence' },
+const COLUMNS: Array<{ status: TaskStatus; title: string; empty: string }> = [
+  { status: 'pending', title: 'Pending / Suggested', empty: 'No queued or suggested work' },
+  { status: 'in_progress', title: 'In Progress', empty: 'No agent is working right now' },
+  { status: 'awaiting_proof', title: 'Awaiting Proof', empty: 'No completions waiting on evidence' },
+  { status: 'completed', title: 'Completed', empty: 'Nothing proven complete yet' },
 ];
 
 const FILTERS: Array<{ id: CategoryFilter; label: string }> = [
@@ -52,72 +53,84 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-pulse-border/60 px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-1">
-          {FILTERS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setFilter(option.id)}
-              className={`rounded-md px-2 py-1 text-[10.5px] font-medium transition-colors ${
-                filter === option.id
-                  ? 'bg-sky-500/15 text-sky-300'
-                  : 'text-slate-500 hover:bg-white/5 hover:text-slate-300'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-pulse-hairline px-4 py-2.5">
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="flex flex-wrap items-center gap-0.5 rounded-[8px] border border-pulse-hairline bg-pulse-panel p-0.5"
+        >
+          {FILTERS.map((option) => {
+            const active = filter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(option.id)}
+                className={`rounded-[6px] px-2 py-1 text-micro font-medium transition-colors duration-fast ease-craft ${
+                  active
+                    ? 'bg-pulse-accent-soft text-pulse-primary'
+                    : 'text-pulse-ink-3 hover:text-pulse-ink-1'
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
+
         <div className="relative ml-auto">
-          <Search size={12} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search
+            size={12}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-pulse-ink-3"
+          />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search title, file, module…"
-            className="w-56 rounded-lg border border-pulse-border bg-[#0b1220] py-1.5 pl-7 pr-2 text-[11px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-sky-500/50"
+            aria-label="Search tasks"
+            className="w-56 rounded-[6px] border border-pulse-hairline bg-pulse-inset py-1.5 pl-7 pr-2 text-caption text-pulse-ink-1 placeholder:text-pulse-ink-3 focus:border-pulse-primary"
           />
         </div>
+
+        <span className="font-mono text-micro tabular-nums text-pulse-ink-3">
+          {filtered.length}/{nodes.length}
+        </span>
       </div>
 
-      <div className="grid flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4">
         {COLUMNS.map((column) => {
           const items = filtered
             .filter((node) => node.status === column.status)
             .sort((a, b) => {
               const key = (node: TaskNode) =>
                 new Date(
-                  node.timestamps.completedAt ??
-                    node.timestamps.startedAt ??
-                    node.timestamps.createdAt
+                  node.timestamps.completedAt ?? node.timestamps.startedAt ?? node.timestamps.createdAt
                 ).getTime();
               return key(b) - key(a);
             });
-          const meta = STATUS_META[column.status];
 
           return (
             <section
               key={column.status}
-              className="flex min-h-[220px] flex-col rounded-xl border border-pulse-border/60 bg-[#0a111e]/60"
+              className="flex min-h-[240px] flex-col rounded-[10px] border border-pulse-hairline bg-pulse-panel"
             >
-              <header className="flex items-center gap-2 border-b border-pulse-border/60 px-3 py-2">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline px-3 py-2">
+                <StatusGlyph status={column.status} />
+                <h2 className="truncate text-caption font-semibold uppercase tracking-[0.06em] text-pulse-ink-2">
                   {column.title}
                 </h2>
-                <span className="mono rounded bg-white/5 px-1.5 text-[10px] text-slate-400">
+                <span className="ml-auto font-mono text-micro tabular-nums text-pulse-ink-3">
                   {items.length}
                 </span>
               </header>
-              <p className="px-3 pt-2 text-[9.5px] uppercase tracking-wide text-slate-600">
-                {column.hint}
-              </p>
-              <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
+
+              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
                 {items.length === 0 ? (
-                  <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-pulse-border/50 py-6 text-center">
-                    <ClipboardList size={14} className="text-slate-700" />
-                    <span className="text-[10px] text-slate-600">empty</span>
-                  </div>
+                  <p className="rounded-[8px] border border-dashed border-pulse-hairline px-3 py-6 text-center text-caption text-pulse-ink-3">
+                    {column.empty}
+                  </p>
                 ) : (
                   items.map((node) => <KanbanCard key={node.id} node={node} onSelect={onSelect} />)
                 )}
@@ -138,39 +151,35 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
     <button
       type="button"
       onClick={() => onSelect(node.id)}
-      className="w-full rounded-lg border border-pulse-border/70 bg-[#0d1524] p-2.5 text-left transition-all hover:border-sky-500/40 hover:bg-[#101a2c]"
-      style={{ borderLeft: `3px solid ${accent}` }}
+      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel-raised p-2.5 text-left transition-colors duration-fast ease-craft hover:border-pulse-hairline-strong"
+      style={{
+        borderStyle: node.status === 'pending' ? 'dashed' : 'solid',
+        boxShadow: `inset 2px 0 0 ${accent}`,
+      }}
     >
-      <div className="flex items-start gap-1.5">
-        <span className="line-clamp-2 flex-1 text-[11.5px] font-medium leading-snug text-slate-200">
-          {node.title}
-        </span>
-        {node.proof?.verified && <ShieldCheck size={11} className="mt-0.5 shrink-0 text-emerald-400" />}
-      </div>
+      <p className="line-clamp-2 text-body font-medium text-pulse-ink-1">{node.title}</p>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-        <span
-          className="rounded px-1.5 py-0.5 text-[9px] font-medium"
-          style={{ background: CATEGORY_META[node.categories[0] ?? 'chore'].tint, color: accent }}
-        >
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-micro font-medium" style={{ color: accent }}>
           {categoryLabel(node.categories)}
         </span>
-        <span className="inline-flex items-center gap-0.5 text-[9px] text-slate-500">
-          <Bot size={9} /> {node.agentTool}
+        <span className="flex items-center gap-1 text-micro text-pulse-ink-3">
+          <Bot size={9} aria-hidden="true" />
+          {node.agentTool}
         </span>
-        <span className="ml-auto inline-flex items-center gap-0.5 text-[9px] text-slate-600">
-          <Clock size={9} />
+        <span className="ml-auto flex items-center gap-1 font-mono text-micro text-pulse-ink-3">
+          {node.proof?.verified && <ShieldCheck size={10} className="text-pulse-ok" aria-hidden="true" />}
           {formatDateTime(node.timestamps.completedAt ?? node.timestamps.createdAt).split(' · ')[0]}
         </span>
       </div>
 
       {node.status === 'awaiting_proof' && (
-        <p className="mt-1.5 rounded bg-orange-500/10 px-1.5 py-1 text-[9.5px] text-orange-300">
+        <p className="mt-2 rounded-[4px] bg-orange-500/[0.08] px-1.5 py-1 text-micro text-pulse-attention">
           Completion rejected — evidence required
         </p>
       )}
       {node.status === 'pending' && status.dashed && node.impactAreas.length > 0 && (
-        <p className="mono mt-1.5 truncate text-[9.5px] text-slate-600">
+        <p className="mt-2 truncate font-mono text-micro text-pulse-ink-3">
           {node.impactAreas.slice(0, 2).join(' · ')}
         </p>
       )}

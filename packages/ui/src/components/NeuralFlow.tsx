@@ -10,12 +10,26 @@ import {
   type NodeTypes,
 } from '@xyflow/react';
 import { ArrowDownUp, ArrowRightLeft, Network, MousePointerClick } from 'lucide-react';
-import type { GraphEdge, TaskNode } from '../types';
+import type { GraphEdge, TaskNode, TaskStatus } from '../types';
 import { layoutGraph, type LayoutDirection } from '../lib/layout';
-import { RELATION_META, STATUS_META } from '../lib/meta';
-import TaskNodeCard from './TaskNodeCard';
+import { CATEGORY_META, MIXED_META, RELATION_META, STATUS_META } from '../lib/meta';
+import TaskNodeCard, { StatusGlyph, type TaskNodeData } from './TaskNodeCard';
 
 const nodeTypes: NodeTypes = { task: TaskNodeCard };
+
+const PANEL =
+  'rounded-[10px] border border-pulse-hairline bg-pulse-panel shadow-[0_18px_40px_-26px_rgba(0,0,0,0.95)]';
+
+const CATEGORY_LEGEND: Array<{ label: string; color: string }> = [
+  { label: 'Bug fix', color: CATEGORY_META.bugfix.color },
+  { label: 'Enhancement', color: CATEGORY_META.enhancement.color },
+  { label: 'Mixed', color: MIXED_META.color },
+  { label: 'Refactor', color: CATEGORY_META.refactor.color },
+  { label: 'Docs', color: CATEGORY_META.docs.color },
+  { label: 'Chore', color: CATEGORY_META.chore.color },
+];
+
+const STATUS_LEGEND: TaskStatus[] = ['pending', 'in_progress', 'awaiting_proof', 'completed'];
 
 export interface NeuralFlowProps {
   nodes: TaskNode[];
@@ -35,11 +49,11 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         id: node.id,
         type: 'task',
         position,
-        data: { node },
+        data: { node, direction } satisfies TaskNodeData,
         selected: node.id === selectedId,
         draggable: false,
       })),
-    [positioned, selectedId]
+    [positioned, selectedId, direction]
   );
 
   const flowEdges = useMemo<FlowEdge[]>(() => {
@@ -48,38 +62,39 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
       .filter((edge) => byId.has(edge.sourceNodeId) && byId.has(edge.targetNodeId))
       .map((edge) => {
         const meta = RELATION_META[edge.relation];
-        const animated = byId.get(edge.sourceNodeId)?.status === 'in_progress';
+        const suggested = edge.relation === 'suggested_next';
         return {
           id: edge.id,
           source: edge.sourceNodeId,
           target: edge.targetNodeId,
           type: 'smoothstep',
-          animated,
+          // No idle animation: the dash pattern and hue already say "suggested".
           style: {
             stroke: meta.color,
-            strokeWidth: edge.relation === 'suggested_next' ? 1.5 : 1.8,
+            strokeWidth: suggested ? 1.4 : 1.6,
             strokeDasharray: meta.dashed ? '5 4' : undefined,
-            opacity: 0.85,
+            opacity: edge.relation === 'leads_to' ? 0.55 : 0.8,
           },
           markerEnd: {
             type: MarkerType.ArrowClosed,
             color: meta.color,
-            width: 16,
-            height: 16,
+            width: 14,
+            height: 14,
           },
-          label: meta.dashed ? 'next' : undefined,
-          labelStyle: { fill: '#94a3b8', fontSize: 9, fontFamily: 'ui-monospace, monospace' },
-          labelBgStyle: { fill: '#0b1220', fillOpacity: 0.9 },
-          labelBgPadding: [4, 2] as [number, number],
-          labelBgBorderRadius: 4,
+          label: suggested ? 'next' : undefined,
+          labelStyle: {
+            fill: 'var(--pg-ink-3)',
+            fontSize: 9.5,
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          },
+          labelBgStyle: { fill: 'var(--pg-canvas)', fillOpacity: 1 },
+          labelBgPadding: [3, 2] as [number, number],
+          labelBgBorderRadius: 3,
         };
       });
   }, [edges, nodes]);
 
-  const handleNodeClick = useCallback(
-    (_: unknown, node: FlowNode) => onSelect(node.id),
-    [onSelect]
-  );
+  const handleNodeClick = useCallback((_: unknown, node: FlowNode) => onSelect(node.id), [onSelect]);
 
   return (
     <div className="relative h-full w-full">
@@ -89,7 +104,7 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         nodeTypes={nodeTypes}
         onNodeClick={handleNodeClick}
         fitView
-        fitViewOptions={{ padding: 0.18, maxZoom: 1.1 }}
+        fitViewOptions={{ padding: 0.14, maxZoom: 1.05, minZoom: 0.45 }}
         minZoom={0.15}
         maxZoom={1.6}
         proOptions={{ hideAttribution: true }}
@@ -98,13 +113,14 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         elementsSelectable
         className="bg-transparent"
       >
-        <Background color="#16203300" gap={22} size={1.2} />
+        <Background color="var(--pg-hairline)" gap={22} size={1} />
         <Controls showInteractive={false} position="bottom-right" />
         <MiniMap
           pannable
           zoomable
           position="bottom-left"
-          maskColor="rgba(7,11,20,0.75)"
+          className="hidden lg:block"
+          maskColor="rgba(8, 13, 23, 0.82)"
           nodeColor={(node) => {
             const data = node.data as unknown as { node?: TaskNode };
             const status = data?.node?.status ?? 'pending';
@@ -113,66 +129,87 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         />
       </ReactFlow>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-        <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-pulse-border/70 bg-pulse-surface/80 px-2.5 py-1.5 text-[11px] text-slate-400 backdrop-blur">
-          <Network size={13} className="text-sky-400" />
-          <span>
-            {nodes.length} node{nodes.length === 1 ? '' : 's'} · {edges.length} link
-            {edges.length === 1 ? '' : 's'}
-          </span>
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+        <div
+          className={`pointer-events-auto flex items-center gap-2 px-2.5 py-1.5 text-caption text-pulse-ink-2 ${PANEL}`}
+        >
+          <Network size={12} className="text-pulse-primary" aria-hidden="true" />
+          <span className="font-medium text-pulse-ink-1">{nodes.length}</span>
+          <span>node{nodes.length === 1 ? '' : 's'}</span>
+          <span className="h-3 w-px bg-pulse-hairline" aria-hidden="true" />
+          <span className="font-medium text-pulse-ink-1">{edges.length}</span>
+          <span>link{edges.length === 1 ? '' : 's'}</span>
         </div>
-        <div className="pointer-events-auto flex overflow-hidden rounded-lg border border-pulse-border/70 bg-pulse-surface/80 backdrop-blur">
+
+        <div
+          className={`pointer-events-auto flex shrink-0 overflow-hidden ${PANEL}`}
+          role="group"
+          aria-label="Graph direction"
+        >
           <button
             type="button"
             onClick={() => setDirection('LR')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] transition-colors ${
-              direction === 'LR' ? 'bg-sky-500/15 text-sky-300' : 'text-slate-400 hover:text-slate-200'
+            aria-pressed={direction === 'LR'}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-caption font-medium transition-colors duration-fast ease-craft ${
+              direction === 'LR'
+                ? 'bg-pulse-accent-soft text-pulse-primary'
+                : 'text-pulse-ink-3 hover:text-pulse-ink-1'
             }`}
             title="Left to right"
           >
-            <ArrowRightLeft size={12} /> LR
+            <ArrowRightLeft size={12} aria-hidden="true" /> LR
           </button>
           <button
             type="button"
             onClick={() => setDirection('TB')}
-            className={`flex items-center gap-1.5 border-l border-white/5 px-2.5 py-1.5 text-[11px] transition-colors ${
-              direction === 'TB' ? 'bg-sky-500/15 text-sky-300' : 'text-slate-400 hover:text-slate-200'
+            aria-pressed={direction === 'TB'}
+            className={`flex items-center gap-1.5 border-l border-pulse-hairline px-2.5 py-1.5 text-caption font-medium transition-colors duration-fast ease-craft ${
+              direction === 'TB'
+                ? 'bg-pulse-accent-soft text-pulse-primary'
+                : 'text-pulse-ink-3 hover:text-pulse-ink-1'
             }`}
             title="Top to bottom"
           >
-            <ArrowDownUp size={12} /> TB
+            <ArrowDownUp size={12} aria-hidden="true" /> TB
           </button>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2">
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-lg border border-pulse-border/60 bg-pulse-surface/85 px-3 py-1.5 text-[10px] text-slate-400 backdrop-blur">
-          <LegendDot color="#ef4444" label="Bug fix" />
-          <LegendDot color="#3b82f6" label="Enhancement" />
-          <LegendDot color="#a855f7" label="Mixed" />
-          <LegendDot color="#fbbf24" label="Pending" dashed />
-          <LegendDot color="#22c55e" label="Completed" />
-          <LegendDot color="#94a3b8" label="Historical" />
-          <span className="hidden items-center gap-1 text-slate-500 sm:inline-flex">
-            <MousePointerClick size={11} /> click a node for proof
-          </span>
+      {/* Right padding keeps the panel clear of the bottom-right zoom controls. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center pl-3 pr-12 md:pr-3">
+        <div className={`pointer-events-auto w-full max-w-[560px] px-3 py-2 ${PANEL}`}>
+          <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 md:flex">
+            <LegendLabel>Category</LegendLabel>
+            {CATEGORY_LEGEND.map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1.5 text-caption text-pulse-ink-2">
+                <span
+                  className="h-[7px] w-[7px] rounded-[1px]"
+                  style={{ background: item.color }}
+                  aria-hidden="true"
+                />
+                {item.label}
+              </span>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-pulse-hairline pt-1.5 md:mt-1.5">
+            <LegendLabel>Status</LegendLabel>
+            {STATUS_LEGEND.map((status) => (
+              <span key={status} className="inline-flex items-center gap-1.5 text-caption text-pulse-ink-2">
+                <StatusGlyph status={status} />
+                {STATUS_META[status].label}
+              </span>
+            ))}
+            <span className="ml-auto hidden items-center gap-1 text-micro text-pulse-ink-3 lg:inline-flex">
+              <MousePointerClick size={10} aria-hidden="true" />
+              Click a node for its proof
+            </span>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span
-        className="h-2 w-2 rounded-sm"
-        style={{
-          border: `1px ${dashed ? 'dashed' : 'solid'} ${color}`,
-          background: dashed ? 'transparent' : color,
-        }}
-      />
-      {label}
-    </span>
-  );
+function LegendLabel({ children }: { children: React.ReactNode }) {
+  return <span className="text-micro font-semibold uppercase text-pulse-ink-3">{children}</span>;
 }

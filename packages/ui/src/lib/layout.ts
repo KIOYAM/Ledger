@@ -1,8 +1,8 @@
 import dagre from 'dagre';
 import type { GraphEdge, TaskNode } from '../types';
 
-export const NODE_WIDTH = 272;
-export const NODE_HEIGHT = 132;
+export const NODE_WIDTH = 288;
+export const NODE_HEIGHT = 114;
 
 export type LayoutDirection = 'LR' | 'TB';
 
@@ -25,8 +25,8 @@ export function layoutGraph(
   const graph = new dagre.graphlib.Graph({ multigraph: true });
   graph.setGraph({
     rankdir: direction,
-    nodesep: direction === 'LR' ? 28 : 48,
-    ranksep: direction === 'LR' ? 110 : 88,
+    nodesep: direction === 'LR' ? 24 : 40,
+    ranksep: direction === 'LR' ? 88 : 72,
     marginx: 40,
     marginy: 40,
     ranker: 'network-simplex',

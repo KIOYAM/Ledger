@@ -43,6 +43,7 @@ function makeNode(input: {
   startedAt?: string;
   completedAt?: string;
   proof?: TaskNode['proof'];
+  milestones?: Array<{ title: string; done?: boolean }>;
 }): TaskNode {
   return TaskNodeSchema.parse({
     id: crypto.randomUUID(),
@@ -55,6 +56,12 @@ function makeNode(input: {
     workDone: input.workDone ?? '',
     filesTouched: input.files ?? [],
     impactAreas: input.impact ?? [],
+    milestones: (input.milestones ?? []).map((milestone) => ({
+      id: crypto.randomUUID(),
+      title: milestone.title,
+      done: milestone.done ?? false,
+      ...(milestone.done && input.completedAt ? { doneAt: input.completedAt } : {}),
+    })),
     timestamps: {
       createdAt: input.createdAt,
       ...(input.startedAt ? { startedAt: input.startedAt } : {}),
@@ -194,6 +201,11 @@ async function main(): Promise<void> {
       'Added idempotent webhook handling with exponential backoff and a dead-letter queue.',
     files: ['src/payments/webhook.ts', 'src/payments/retry.ts', 'test/webhook.test.ts'],
     impact: ['payments', 'checkout'],
+    milestones: [
+      { title: 'Idempotent event handling', done: true },
+      { title: 'Exponential backoff retries', done: true },
+      { title: 'Dead-letter queue for exhausted events', done: true },
+    ],
     createdAt: ago(9),
     startedAt: ago(9),
     completedAt: ago(7),
@@ -223,6 +235,12 @@ async function main(): Promise<void> {
     origin: 'live_agent',
     agentTool: 'opencode',
     impact: ['inventory', 'cart'],
+    milestones: [
+      { title: 'Reservation table + migration', done: true },
+      { title: 'Reserve stock on add-to-cart', done: true },
+      { title: 'Release reservations on cart expiry' },
+      { title: 'Concurrency test with two simultaneous buyers' },
+    ],
     createdAt: ago(2),
     startedAt: ago(2),
   });
@@ -234,6 +252,11 @@ async function main(): Promise<void> {
     origin: 'ai_suggestion',
     agentTool: 'antigravity',
     impact: ['catalogue', 'performance'],
+    milestones: [
+      { title: 'Variant-aware image URLs', done: true },
+      { title: 'Serve WebP with a PNG fallback', done: true },
+      { title: 'Cache headers + purge on publish' },
+    ],
     createdAt: ago(20),
     startedAt: ago(5),
   });
@@ -255,6 +278,11 @@ async function main(): Promise<void> {
     origin: 'ai_suggestion',
     agentTool: 'claude-code',
     impact: ['payments', 'email'],
+    milestones: [
+      { title: 'Renewal-failure email templates' },
+      { title: 'Schedule three retries with backoff' },
+      { title: 'Subscribe to invoice.payment_failed' },
+    ],
     createdAt: ago(7),
   });
 

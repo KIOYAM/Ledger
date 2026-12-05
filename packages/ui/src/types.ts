@@ -25,6 +25,13 @@ export interface Timestamps {
   pushedAt?: string;
 }
 
+export interface Milestone {
+  id: string;
+  title: string;
+  done: boolean;
+  doneAt?: string;
+}
+
 export interface TaskNode {
   id: string;
   title: string;
@@ -36,6 +43,8 @@ export interface TaskNode {
   workDone: string;
   filesTouched: string[];
   impactAreas: string[];
+  /** Declared sub-work; absent on graphs written before milestones existed. */
+  milestones?: Milestone[];
   timestamps: Timestamps;
   proof?: Proof;
   parentNodeId?: string;
@@ -75,6 +84,97 @@ export interface GraphPayload {
   updatedAt?: string;
   generatedAt?: string;
   appVersion?: string;
+}
+
+export interface WorkspaceNodeRef {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  categories: TaskCategory[];
+  percent: number;
+  pendingMilestones: number;
+  projectName: string;
+  projectRoot: string;
+}
+
+export interface WorkspaceProject {
+  name: string;
+  rootPath: string;
+  active: boolean;
+  exists: boolean;
+  bootstrapped: boolean;
+  techStack: string[];
+  scopeSummary: string;
+  counts: {
+    total: number;
+    pending: number;
+    inProgress: number;
+    awaitingProof: number;
+    completed: number;
+    unprovenCompleted: number;
+  };
+  progress: {
+    percent: number;
+    milestonesDone: number;
+    milestonesTotal: number;
+    pendingTasks: number;
+  };
+  lastActivityAt: string | null;
+  open: WorkspaceNodeRef[];
+}
+
+export interface WorkspacePayload {
+  active: string;
+  projects: WorkspaceProject[];
+  totals: {
+    projects: number;
+    total: number;
+    open: number;
+    awaitingProof: number;
+    completed: number;
+    milestonesDone: number;
+    milestonesTotal: number;
+  };
+}
+
+export interface WorkspaceSearchResult {
+  projectName: string;
+  projectRoot: string;
+  nodeId: string;
+  title: string;
+  status: TaskStatus;
+  percent: number;
+  matchedOn: string[];
+}
+
+export interface SkillRootInfo {
+  path: string;
+  scope: 'global' | 'project';
+  tool: string;
+  label: string;
+  exists: boolean;
+}
+
+export interface DiscoveredSkill {
+  name: string;
+  description: string;
+  path: string;
+  scope: 'global' | 'project';
+  tool: string;
+  injected: boolean;
+}
+
+export interface SkillDiscovery {
+  roots: SkillRootInfo[];
+  skills: DiscoveredSkill[];
+  injectedTools: Partial<Record<'global' | 'project', string[]>>;
+}
+
+export interface SkillInjectionResult {
+  scope: 'global' | 'project';
+  written: Array<{ path: string; action: 'create' | 'update' | 'unchanged'; tool: string }>;
+  backups: string[];
+  skipped: Array<{ tool: string; reason: string }>;
 }
 
 export interface ConnectorConfig {

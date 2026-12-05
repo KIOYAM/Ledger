@@ -17,7 +17,46 @@ export default {
           danger: '#ef4444',
           muted: '#94a3b8',
           text: '#e2e8f0',
+
+          // Graph surface tokens (CSS variables live in index.css).
+          canvas: 'var(--pg-canvas)',
+          panel: 'var(--pg-panel)',
+          'panel-raised': 'var(--pg-panel-raised)',
+          inset: 'var(--pg-inset)',
+          hairline: 'var(--pg-hairline)',
+          'hairline-strong': 'var(--pg-hairline-strong)',
+          'accent-soft': 'var(--pg-accent-soft)',
+          ok: 'var(--pg-ok)',
+          warn: 'var(--pg-warn)',
+          danger: 'var(--pg-danger)',
+          attention: 'var(--pg-attention)',
+          ink: {
+            1: 'var(--pg-ink-1)',
+            2: 'var(--pg-ink-2)',
+            3: 'var(--pg-ink-3)',
+          },
         },
+      },
+      // Locked type scale: five steps, no arbitrary sizes on the graph surface.
+      fontSize: {
+        display: ['19px', { lineHeight: '24px', letterSpacing: '-0.015em' }],
+        metric: ['17px', { lineHeight: '20px', letterSpacing: '-0.01em' }],
+        micro: ['10px', { lineHeight: '14px', letterSpacing: '0.07em' }],
+        caption: ['11px', { lineHeight: '15px' }],
+        body: ['12px', { lineHeight: '17px' }],
+        title: ['13.5px', { lineHeight: '18px', letterSpacing: '-0.005em' }],
+        heading: ['15px', { lineHeight: '20px' }],
+      },
+      transitionDuration: {
+        fast: '120ms',
+        base: '200ms',
+        slow: '320ms',
+      },
+      maxWidth: {
+        content: '1120px',
+      },
+      transitionTimingFunction: {
+        craft: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
       fontFamily: {
         sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],

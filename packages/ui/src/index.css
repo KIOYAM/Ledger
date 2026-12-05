@@ -2,6 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Surface variants. Only neutrals change: category and status hues encode
+   data, so they must mean the same thing in every theme. */
+:root,
+[data-surface='midnight'] {
+  --pg-canvas: #080d17;
+  --pg-panel: #0b1320;
+  --pg-panel-raised: #0f1826;
+  --pg-inset: #060a12;
+  --pg-hairline: #1c2839;
+  --pg-hairline-strong: #2a3a51;
+}
+
+[data-surface='graphite'] {
+  --pg-canvas: #0b0c0e;
+  --pg-panel: #121316;
+  --pg-panel-raised: #181a1e;
+  --pg-inset: #08090b;
+  --pg-hairline: #24262b;
+  --pg-hairline-strong: #34373e;
+}
+
+[data-surface='deepsea'] {
+  --pg-canvas: #05100e;
+  --pg-panel: #0a1714;
+  --pg-panel-raised: #0d1e1a;
+  --pg-inset: #040b0a;
+  --pg-hairline: #18302b;
+  --pg-hairline-strong: #24413a;
+}
+
+[data-surface='plum'] {
+  --pg-canvas: #0b0712;
+  --pg-panel: #120c1c;
+  --pg-panel-raised: #171024;
+  --pg-inset: #08050d;
+  --pg-hairline: #241a36;
+  --pg-hairline-strong: #332545;
+}
+
+:root,
+[data-accent='sky'] {
+  --pg-accent: #38bdf8;
+  --pg-accent-soft: rgba(56, 189, 248, 0.14);
+}
+
+[data-accent='violet'] {
+  --pg-accent: #a78bfa;
+  --pg-accent-soft: rgba(167, 139, 250, 0.16);
+}
+
+[data-accent='emerald'] {
+  --pg-accent: #34d399;
+  --pg-accent-soft: rgba(52, 211, 153, 0.14);
+}
+
+[data-accent='amber'] {
+  --pg-accent: #fbbf24;
+  --pg-accent-soft: rgba(251, 191, 36, 0.14);
+}
+
+:root {
+  --pg-ink-1: #e9eef7;
+  --pg-ink-2: #a8b6c9;
+  --pg-ink-3: #7b8b9f;
+
+  --pg-ok: #34d399;
+  --pg-warn: #f59e0b;
+  --pg-danger: #f87171;
+  --pg-attention: #fb923c;
+
+  --pg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pg-fast: 120ms;
+  --pg-slow: 200ms;
+}
+
 @layer base {
   html,
   body,
@@ -9,12 +84,22 @@
     height: 100%;
   }
 
+  /* One focus treatment for the whole dashboard. */
+  :focus-visible {
+    outline: 2px solid var(--pg-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Flat canvas: a themed surface cannot sit under two fixed colour washes. */
   body {
-    background:
-      radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.09), transparent 60%),
-      radial-gradient(900px 500px at 90% 0%, rgba(168, 85, 247, 0.08), transparent 55%),
-      #070b14;
-    color: #e2e8f0;
+    background: var(--pg-canvas);
+    color: var(--pg-ink-1);
   }
 
   ::selection {
@@ -42,16 +127,26 @@
 }
 
 @layer components {
+  /* Solid surfaces only: blur behind a dense graph destroys legibility. */
   .panel {
-    @apply rounded-xl border border-pulse-border/80 bg-pulse-surface/70 backdrop-blur;
+    @apply rounded-[10px] border border-pulse-hairline bg-pulse-panel;
+  }
+
+  .panel-inset {
+    @apply rounded-[8px] border border-pulse-hairline bg-pulse-inset;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-5;
+    @apply inline-flex items-center gap-1.5 rounded-[6px] border px-1.5 py-0.5 text-micro font-medium;
   }
 
   .mono {
-    @apply font-mono text-[11px];
+    @apply font-mono text-caption tabular-nums;
+  }
+
+  /* Section eyebrow used by every panel heading. */
+  .eyebrow {
+    @apply text-micro font-semibold uppercase text-pulse-ink-3;
   }
 }
 
@@ -63,12 +158,25 @@
   font-family: inherit;
 }
 
+/* Handles are edge anchors only (no connecting, no dragging): keep them
+   invisible but correctly positioned so edges leave the right axis. */
 .react-flow__handle {
   width: 6px;
   height: 6px;
   border: none;
-  background: #334155;
-  opacity: 0.9;
+  background: transparent;
+  opacity: 0;
+}
+
+/* React Flow nodes are focusable; make the keyboard path visible. */
+.react-flow__node:focus-visible {
+  outline: none;
+}
+
+.react-flow__node:focus-visible [data-pg-node] {
+  /* outline, not box-shadow: the card sets its elevation inline. */
+  outline: 2px solid var(--pg-accent);
+  outline-offset: 2px;
 }
 
 .react-flow__edge-path {
@@ -93,7 +201,28 @@
 }
 
 .react-flow__minimap {
-  background: #0b1220;
-  border: 1px solid #1e2a3f;
+  background: var(--pg-panel);
+  border: 1px solid var(--pg-hairline);
   border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Explicit preference from the theme menu overrides the OS setting. */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
