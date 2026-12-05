@@ -2,7 +2,9 @@ import { promises as fs } from 'node:fs';
 import { createInterface } from 'node:readline';
 import {
   MIN_PASSPHRASE_LENGTH,
+  PulseGraphError,
   authConfigPath,
+  errorMessage,
   readAuthConfig,
   removePassphrase,
   setPassphrase,
@@ -45,11 +47,17 @@ export async function runPassphraseCommand(options: PassphraseCommandOptions): P
   if (action === 'set') {
     const secret = await readSecret(options);
     if (!secret) {
-      throw new Error(
+      throw new PulseGraphError(
+        'INVALID_INPUT',
         'No passphrase provided. Use --file <path>, pipe it on stdin, or set PULSEGRAPH_PASSPHRASE.'
       );
     }
-    const path = await setPassphrase(secret);
+    let path: string;
+    try {
+      path = await setPassphrase(secret);
+    } catch (error) {
+      throw new PulseGraphError('INVALID_INPUT', errorMessage(error));
+    }
     process.stdout.write(
       [
         '',
@@ -104,5 +112,8 @@ export async function runPassphraseCommand(options: PassphraseCommandOptions): P
     return;
   }
 
-  throw new Error(`Unknown passphrase action "${action}". Use set, status or remove.`);
+  throw new PulseGraphError(
+    'INVALID_INPUT',
+    `Unknown passphrase action "${action}". Use set, status or remove.`
+  );
 }
