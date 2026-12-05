@@ -28,7 +28,7 @@ import {
 import { neighboursOf } from '../lib/layout';
 import { formatDateTime, formatDuration, formatTime, shortId } from '../lib/format';
 import { taskProgress } from '../lib/progress';
-import { ProgressBar } from './Progress';
+import TaskProgressCard from './TaskProgressCard';
 
 export interface NodeDrawerProps {
   node: TaskNode;
@@ -210,60 +210,21 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
             </Section>
           )}
 
-          <Section
-            title="Completion"
-            aside={
-              <span className="font-mono text-micro text-pulse-ink-2">
-                {progress.source === 'milestones'
-                  ? `${progress.done}/${progress.total}`
-                  : `${progress.percent}%`}
-              </span>
-            }
-          >
-            <ProgressBar progress={progress} />
-            {milestones.length > 0 ? (
-              <ul className="mt-3 space-y-1.5">
-                {milestones.map((milestone) => (
-                  <li key={milestone.id} className="flex items-start gap-2 text-caption">
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-[3px] border ${
-                        milestone.done
-                          ? 'border-emerald-500/40 bg-emerald-500/15 text-pulse-ok'
-                          : 'border-pulse-hairline-strong'
-                      }`}
-                    >
-                      {milestone.done && <Check size={9} />}
-                    </span>
-                    <span
-                      className={`min-w-0 flex-1 ${
-                        milestone.done ? 'text-pulse-ink-3 line-through' : 'text-pulse-ink-1'
-                      }`}
-                    >
-                      {milestone.title}
-                    </span>
-                    {milestone.done && milestone.doneAt && (
-                      <time className="shrink-0 font-mono text-micro text-pulse-ink-3">
-                        {formatTime(milestone.doneAt)}
-                      </time>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-caption text-pulse-ink-3">
-                No milestones declared, so {progress.percent}% is a stage estimate — pending work is not
-                countable. Agents can pass <code className="font-mono">milestones</code> to{' '}
-                <code className="font-mono">start_task</code>.
-              </p>
-            )}
-            {progress.pendingTitles.length > 0 && (
-              <p className="mt-2 text-micro text-pulse-attention">
-                {progress.pending} step{progress.pending === 1 ? '' : 's'} left: {progress.pendingTitles.slice(0, 2).join(', ')}
-                {progress.pendingTitles.length > 2 ? ' …' : ''}
-              </p>
-            )}
-          </Section>
+          <TaskProgressCard
+            title="Progress"
+            done={progress.done}
+            total={progress.total}
+            percent={progress.percent}
+            estimated={progress.source === 'stage'}
+            statusLabel={STATUS_META[node.status].label}
+            agent={{ name: node.agentTool, runId: shortId(node.id) }}
+            items={milestones.map((milestone) => ({
+              id: milestone.id,
+              label: milestone.title,
+              done: milestone.done,
+              at: milestone.doneAt ? formatTime(milestone.doneAt) : undefined,
+            }))}
+          />
 
           <Section
             title="Proof"
