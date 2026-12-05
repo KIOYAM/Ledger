@@ -32,10 +32,8 @@ export default function App() {
   );
 
   const openNode = (id: string) => setSelectedId(id);
-  const jumpToNode = (id: string) => {
-    setSelectedId(id);
-    setTab('flow');
-  };
+  /** Open the drawer in place: the view you clicked from stays put. */
+  const jumpToNode = (id: string) => setSelectedId(id);
 
   /** Switch the server's active project, then land on the requested node. */
   const openProject = async (rootPath: string, nodeId?: string) => {

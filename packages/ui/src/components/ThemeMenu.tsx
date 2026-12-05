@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Palette, X } from 'lucide-react';
+import { Check, Palette, RotateCcw, X } from 'lucide-react';
 import {
   ACCENTS,
+  DEFAULT_THEME,
   SURFACES,
   useTheme,
   type AccentTheme,
@@ -53,99 +54,137 @@ export default function ThemeMenu() {
         <div
           role="dialog"
           aria-label="Appearance"
-          className="absolute right-0 top-9 z-50 w-[268px] rounded-[10px] border border-pulse-hairline bg-pulse-panel p-3"
-          style={{ boxShadow: '0 28px 60px -30px rgba(0, 0, 0, 0.95)' }}
+          className="absolute right-0 top-9 z-50 w-[292px] overflow-hidden rounded-[12px] border border-pulse-hairline bg-pulse-panel"
+          style={{ boxShadow: '0 1px 0 0 color-mix(in srgb, var(--pg-panel) 92%, transparent), 0 30px 64px -34px rgba(0,0,0,0.6)' }}
         >
-          <div className="mb-2 flex items-center justify-between">
-            <p className="eyebrow">Appearance</p>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close appearance"
-              className="rounded-[4px] p-0.5 text-pulse-ink-3 hover:text-pulse-ink-1"
-            >
-              <X size={12} aria-hidden="true" />
-            </button>
+          <div className="flex items-center justify-between border-b border-pulse-hairline px-3 py-2.5">
+            <p className="text-caption font-semibold text-pulse-ink-1">Appearance</p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => update(DEFAULT_THEME)}
+                title="Reset appearance"
+                aria-label="Reset appearance"
+                className="rounded-[4px] p-1 text-pulse-ink-3 transition-colors duration-fast ease-craft hover:text-pulse-ink-1"
+              >
+                <RotateCcw size={11} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close appearance"
+                className="rounded-[4px] p-1 text-pulse-ink-3 transition-colors duration-fast ease-craft hover:text-pulse-ink-1"
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <p className="mb-1.5 text-micro uppercase text-pulse-ink-3">Surface</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {SURFACES.map((surface) => {
-              const active = theme.surface === surface.id;
-              return (
-                <button
-                  key={surface.id}
-                  type="button"
-                  onClick={() => update({ surface: surface.id as SurfaceTheme })}
-                  aria-pressed={active}
-                  title={surface.hint}
-                  className={`flex items-center gap-2 rounded-[6px] border px-2 py-1.5 text-left transition-colors duration-fast ease-craft ${
-                    active
-                      ? 'border-pulse-primary/50 bg-pulse-accent-soft'
-                      : 'border-pulse-hairline hover:border-pulse-hairline-strong'
-                  }`}
-                >
-                  <span
-                    className="h-4 w-4 shrink-0 rounded-[3px] border border-white/10"
-                    style={{ background: surface.swatch }}
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 truncate text-micro font-medium text-pulse-ink-1">
-                    {surface.label}
-                  </span>
-                  {active && <Check size={10} className="ml-auto shrink-0 text-pulse-primary" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
+          <div className="p-3">
+            <div className="mb-2 flex items-baseline justify-between">
+              <p className="eyebrow">Surface</p>
+              <span className="text-micro text-pulse-ink-3">
+                {SURFACES.find((entry) => entry.id === theme.surface)?.hint}
+              </span>
+            </div>
 
-          <p className="mb-1.5 mt-3 text-micro uppercase text-pulse-ink-3">Accent</p>
-          <div className="flex items-center gap-1.5">
-            {ACCENTS.map((accent) => {
-              const active = theme.accent === accent.id;
-              return (
-                <button
-                  key={accent.id}
-                  type="button"
-                  onClick={() => update({ accent: accent.id as AccentTheme })}
-                  aria-pressed={active}
-                  aria-label={accent.label}
-                  title={accent.label}
-                  className={`flex h-7 w-7 items-center justify-center rounded-[6px] border transition-colors duration-fast ease-craft ${
-                    active ? 'border-white/25' : 'border-pulse-hairline hover:border-pulse-hairline-strong'
-                  }`}
-                >
-                  <span className="h-3 w-3 rounded-full" style={{ background: accent.swatch }} aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {SURFACES.map((surface) => {
+                const active = theme.surface === surface.id;
+                return (
+                  <button
+                    key={surface.id}
+                    type="button"
+                    onClick={() => update({ surface: surface.id as SurfaceTheme })}
+                    aria-pressed={active}
+                    title={surface.label}
+                    className={`group flex flex-col items-stretch gap-1 rounded-[8px] border p-1.5 transition-colors duration-fast ease-craft ${
+                      active
+                        ? 'border-pulse-primary/60 bg-pulse-accent-soft'
+                        : 'border-pulse-hairline hover:border-pulse-hairline-strong'
+                    }`}
+                  >
+                    <span className="relative flex h-8 w-full flex-col overflow-hidden rounded-[4px] border border-black/10">
+                      <span className="h-2.5 w-full" style={{ background: surface.swatch[0] }} aria-hidden="true" />
+                      <span className="flex-1 w-full" style={{ background: surface.swatch[1] }} aria-hidden="true" />
+                      {active && (
+                        <Check
+                          size={9}
+                          className="absolute right-1 top-1 text-pulse-primary"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                    <span
+                      className={`truncate text-micro font-medium ${
+                        active ? 'text-pulse-primary' : 'text-pulse-ink-2'
+                      }`}
+                    >
+                      {surface.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <p className="mb-1.5 mt-3 text-micro uppercase text-pulse-ink-3">Motion</p>
-          <div className="flex items-center gap-1 rounded-[6px] border border-pulse-hairline p-0.5">
-            {(['system', 'reduced'] as MotionPreference[]).map((option) => {
-              const active = theme.motion === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => update({ motion: option })}
-                  aria-pressed={active}
-                  className={`flex-1 rounded-[4px] px-2 py-1 text-micro font-medium transition-colors duration-fast ease-craft ${
-                    active
-                      ? 'bg-pulse-accent-soft text-pulse-primary'
-                      : 'text-pulse-ink-3 hover:text-pulse-ink-1'
-                  }`}
-                >
-                  {option === 'system' ? 'Follow system' : 'Reduced'}
-                </button>
-              );
-            })}
-          </div>
+            <p className="mb-2 mt-3.5 eyebrow">Accent</p>
+            <div className="grid grid-cols-4 gap-1">
+              {ACCENTS.map((accent) => {
+                const active = theme.accent === accent.id;
+                return (
+                  <button
+                    key={accent.id}
+                    type="button"
+                    onClick={() => update({ accent: accent.id as AccentTheme })}
+                    aria-pressed={active}
+                    aria-label={accent.label}
+                    className={`flex flex-col items-center gap-1 rounded-[6px] border px-1 py-1.5 transition-colors duration-fast ease-craft ${
+                      active
+                        ? 'border-pulse-hairline-strong bg-pulse-inset'
+                        : 'border-transparent hover:border-pulse-hairline'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full"
+                      style={{
+                        background: accent.swatch,
+                        boxShadow: active ? '0 0 0 2px var(--pg-panel), 0 0 0 3px currentColor' : undefined,
+                        color: accent.swatch,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`text-micro ${active ? 'text-pulse-ink-1' : 'text-pulse-ink-3'}`}
+                    >
+                      {accent.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <p className="mt-2.5 text-micro leading-relaxed text-pulse-ink-3">
-            Surfaces change only neutrals, so category and status colours keep their meaning.
-          </p>
+            <p className="mb-2 mt-3.5 eyebrow">Motion</p>
+            <div className="flex items-center gap-0.5 rounded-[7px] border border-pulse-hairline bg-pulse-inset p-0.5">
+              {(['system', 'reduced'] as MotionPreference[]).map((option) => {
+                const active = theme.motion === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => update({ motion: option })}
+                    aria-pressed={active}
+                    className={`flex-1 rounded-[5px] px-2 py-1.5 text-micro font-medium transition-colors duration-fast ease-craft ${
+                      active
+                        ? 'bg-pulse-panel text-pulse-ink-1 shadow-[0_1px_2px_rgba(0,0,0,0.16)]'
+                        : 'text-pulse-ink-3 hover:text-pulse-ink-1'
+                    }`}
+                  >
+                    {option === 'system' ? 'Follow system' : 'Reduced'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
     </div>

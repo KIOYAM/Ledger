@@ -123,7 +123,7 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
         type="button"
         aria-label="Close details"
         tabIndex={-1}
-        className="flex-1 bg-[#04070d]/75"
+        className="flex-1 bg-[color:var(--pg-scrim)]"
         onClick={onClose}
       />
       <aside
@@ -281,7 +281,7 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
                   )}
                 </div>
                 <p className="px-3 py-2 text-caption text-pulse-ink-2">{node.proof.summary}</p>
-                <pre className="max-h-64 overflow-auto border-t border-pulse-hairline bg-black/30 px-3 py-2.5 font-mono text-caption leading-relaxed text-emerald-200/85">
+                <pre className="max-h-64 overflow-auto border-t border-pulse-hairline bg-pulse-inset px-3 py-2.5 font-mono text-caption leading-relaxed text-pulse-ink-1">
 {node.proof.rawEvidence}
                 </pre>
               </div>

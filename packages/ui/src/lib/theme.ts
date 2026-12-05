@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
  * neutral values only, so category and status hues stay meaningful in every
  * variant (they encode data, not brand).
  */
-export type SurfaceTheme = 'midnight' | 'graphite' | 'deepsea' | 'plum';
+export type SurfaceTheme = 'daylight' | 'sand' | 'midnight' | 'graphite' | 'deepsea' | 'plum';
 export type AccentTheme = 'sky' | 'violet' | 'emerald' | 'amber';
 export type MotionPreference = 'system' | 'reduced';
 
@@ -15,13 +15,24 @@ export interface ThemeState {
   motion: MotionPreference;
 }
 
-export const THEME_KEY = 'pulsegraph.theme.v1';
+export const THEME_KEY = 'pulsegraph.theme.v2';
 
-export const SURFACES: Array<{ id: SurfaceTheme; label: string; hint: string; swatch: string }> = [
-  { id: 'midnight', label: 'Midnight', hint: 'Blue-black, the default', swatch: '#0b1320' },
-  { id: 'graphite', label: 'Graphite', hint: 'Neutral grey, no colour cast', swatch: '#121316' },
-  { id: 'deepsea', label: 'Deep sea', hint: 'Green-black', swatch: '#0a1714' },
-  { id: 'plum', label: 'Plum', hint: 'Violet-black', swatch: '#120c1c' },
+export interface SurfaceOption {
+  id: SurfaceTheme;
+  label: string;
+  hint: string;
+  /** Canvas and panel, drawn as one two-tone tile so the variant is readable at a glance. */
+  swatch: [string, string];
+  tone: 'light' | 'dark';
+}
+
+export const SURFACES: SurfaceOption[] = [
+  { id: 'daylight', label: 'Daylight', hint: 'White panels, cool grey canvas', swatch: ['#eef1f5', '#ffffff'], tone: 'light' },
+  { id: 'sand', label: 'Sand', hint: 'Warm paper, softer on the eyes', swatch: ['#f4efe6', '#fffdf8'], tone: 'light' },
+  { id: 'midnight', label: 'Midnight', hint: 'Deep slate, the original', swatch: ['#0b1220', '#101a2b'], tone: 'dark' },
+  { id: 'graphite', label: 'Graphite', hint: 'Neutral grey, no colour cast', swatch: ['#0b0c0e', '#121316'], tone: 'dark' },
+  { id: 'deepsea', label: 'Deep sea', hint: 'Green-black, low glare', swatch: ['#05100e', '#0a1714'], tone: 'dark' },
+  { id: 'plum', label: 'Plum', hint: 'Violet-black', swatch: ['#0b0712', '#120c1c'], tone: 'dark' },
 ];
 
 export const ACCENTS: Array<{ id: AccentTheme; label: string; swatch: string }> = [
@@ -31,7 +42,7 @@ export const ACCENTS: Array<{ id: AccentTheme; label: string; swatch: string }> 
   { id: 'amber', label: 'Amber', swatch: '#fbbf24' },
 ];
 
-export const DEFAULT_THEME: ThemeState = { surface: 'midnight', accent: 'sky', motion: 'system' };
+export const DEFAULT_THEME: ThemeState = { surface: 'daylight', accent: 'sky', motion: 'system' };
 
 export function readTheme(): ThemeState {
   if (typeof window === 'undefined') return DEFAULT_THEME;
@@ -58,6 +69,16 @@ export function applyTheme(theme: ThemeState): void {
   root.dataset.surface = theme.surface;
   root.dataset.accent = theme.accent;
   root.dataset.motion = theme.motion;
+
+  // Native widgets (scrollbars, inputs, selects) follow the surface, not the OS.
+  const light = SURFACES.find((entry) => entry.id === theme.surface)?.tone === 'light';
+  root.style.colorScheme = light ? 'light' : 'dark';
+  document
+    .querySelector('meta[name="color-scheme"]')
+    ?.setAttribute('content', light ? 'light' : 'dark');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', SURFACES.find((entry) => entry.id === theme.surface)?.swatch[0] ?? '#eef1f5');
 }
 
 export function useTheme() {

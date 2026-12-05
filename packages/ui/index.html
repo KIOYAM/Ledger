@@ -1,25 +1,28 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-surface="daylight" data-accent="sky" data-motion="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#eef1f5" />
     <title>PulseGraph — Agent Project Tracker</title>
     <script>
       // Applies the saved theme before first paint so there is no flash.
       try {
-        var stored = window.localStorage.getItem('pulsegraph.theme.v1');
+        var stored = window.localStorage.getItem('pulsegraph.theme.v2');
         if (stored) {
           var theme = JSON.parse(stored);
           var root = document.documentElement;
           if (theme.surface) root.dataset.surface = theme.surface;
           if (theme.accent) root.dataset.accent = theme.accent;
           if (theme.motion) root.dataset.motion = theme.motion;
+          var light = theme.surface === 'daylight' || theme.surface === 'sand';
+          root.style.colorScheme = light ? 'light' : 'dark';
         }
       } catch (error) {}
     </script>
   </head>
-  <body class="bg-[#070b14] text-slate-100 antialiased">
+  <body class="bg-pulse-canvas text-pulse-ink-1 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

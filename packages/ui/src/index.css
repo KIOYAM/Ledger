@@ -4,14 +4,50 @@
 
 /* Surface variants. Only neutrals change: category and status hues encode
    data, so they must mean the same thing in every theme. */
-:root,
+:root {
+  --pg-scrim: rgba(4, 7, 13, 0.78);
+}
+
+html[data-surface='daylight'],
+html[data-surface='sand'] {
+  /* Light surfaces re-state ink and status colours: the dark values fail
+     contrast once the panel behind them is white. `html[...]` outranks the
+     `:root` default block further down the file. */
+  --pg-ink-1: #101a28;
+  --pg-ink-2: #414f66;
+  --pg-ink-3: #64748b;
+  --pg-ok: #0b7355;
+  --pg-warn: #8a4b06;
+  --pg-danger: #b3261e;
+  --pg-attention: #a8410a;
+  --pg-scrim: rgba(15, 23, 42, 0.36);
+}
+
+[data-surface='daylight'] {
+  --pg-canvas: #eef1f5;
+  --pg-panel: #ffffff;
+  --pg-panel-raised: #f8fafc;
+  --pg-inset: #f1f4f8;
+  --pg-hairline: #dce2ea;
+  --pg-hairline-strong: #bcc7d6;
+}
+
+[data-surface='sand'] {
+  --pg-canvas: #f4efe6;
+  --pg-panel: #fffdf8;
+  --pg-panel-raised: #fbf7ef;
+  --pg-inset: #f0eadd;
+  --pg-hairline: #e4dbcb;
+  --pg-hairline-strong: #cbbfa9;
+}
+
 [data-surface='midnight'] {
-  --pg-canvas: #080d17;
-  --pg-panel: #0b1320;
-  --pg-panel-raised: #0f1826;
-  --pg-inset: #060a12;
-  --pg-hairline: #1c2839;
-  --pg-hairline-strong: #2a3a51;
+  --pg-canvas: #0b1220;
+  --pg-panel: #101a2b;
+  --pg-panel-raised: #162135;
+  --pg-inset: #080e19;
+  --pg-hairline: #23324a;
+  --pg-hairline-strong: #31425d;
 }
 
 [data-surface='graphite'] {

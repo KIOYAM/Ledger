@@ -114,21 +114,28 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
           return (
             <section
               key={column.status}
-              className="flex min-h-[240px] flex-col rounded-[10px] border border-pulse-hairline bg-pulse-panel"
+              className="flex min-h-[240px] flex-col overflow-hidden rounded-[10px] border border-pulse-hairline bg-pulse-panel"
             >
-              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline px-3 py-2">
+              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline bg-pulse-panel-raised px-3 py-2">
                 <StatusGlyph status={column.status} />
                 <h2 className="truncate text-caption font-semibold uppercase tracking-[0.06em] text-pulse-ink-2">
                   {column.title}
                 </h2>
-                <span className="ml-auto font-mono text-micro tabular-nums text-pulse-ink-3">
+                <span
+                  className={`ml-auto shrink-0 rounded-full px-1.5 py-px font-mono text-micro tabular-nums ${{
+                    pending: 'bg-pulse-inset text-pulse-ink-3',
+                    in_progress: 'bg-pulse-accent-soft text-pulse-primary',
+                    awaiting_proof: 'bg-orange-500/10 text-pulse-attention',
+                    completed: 'bg-emerald-500/10 text-pulse-ok',
+                  }[column.status]}`}
+                >
                   {items.length}
                 </span>
               </header>
 
               <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
                 {items.length === 0 ? (
-                  <p className="rounded-[8px] border border-dashed border-pulse-hairline px-3 py-6 text-center text-caption text-pulse-ink-3">
+                  <p className="rounded-[8px] border border-dashed border-pulse-hairline px-3 py-7 text-center text-caption leading-relaxed text-pulse-ink-3">
                     {column.empty}
                   </p>
                 ) : (
@@ -151,7 +158,7 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
     <button
       type="button"
       onClick={() => onSelect(node.id)}
-      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel-raised p-2.5 text-left transition-colors duration-fast ease-craft hover:border-pulse-hairline-strong"
+      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel p-2.5 text-left transition-[border-color,box-shadow] duration-fast ease-craft hover:border-pulse-hairline-strong hover:shadow-[0_8px_20px_-16px_rgba(0,0,0,0.55)]"
       style={{
         borderStyle: node.status === 'pending' ? 'dashed' : 'solid',
         boxShadow: `inset 2px 0 0 ${accent}`,

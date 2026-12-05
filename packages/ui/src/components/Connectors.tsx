@@ -557,7 +557,7 @@ function PlanModal({
         type="button"
         aria-label="Close preview"
         tabIndex={-1}
-        className="absolute inset-0 bg-[#04070d]/80"
+        className="absolute inset-0 bg-[color:var(--pg-scrim)]"
         onClick={onCancel}
       />
       <div
