@@ -9,6 +9,11 @@ export interface SkillInput {
   toolName: string;
   launcherDisplay: string;
   mcpConfigPath: string;
+  /**
+   * A global skill is shared by every project on the machine, so it must not
+   * name one project's path or data folder.
+   */
+  scope?: 'project' | 'global';
 }
 
 /**
@@ -18,6 +23,13 @@ export interface SkillInput {
  */
 export function renderSkillMarkdown(input: SkillInput): string {
   const project = relative(input.projectPath, input.projectPath) === '' ? input.projectPath : input.projectPath;
+  const isGlobal = input.scope === 'global';
+  const projectLine = isGlobal
+    ? 'Every project on this machine is tracked by **PulseGraph**. The project you are working in keeps its own `.pulsegraph/` folder at its root.'
+    : `This repository is tracked by **PulseGraph** at \`${project}\`.`;
+  const dataLine = isGlobal
+    ? 'Data: the working directory\'s `.pulsegraph/` (append-only `events.jsonl` + `graph.json`, git-friendly).'
+    : `Data: \`${input.projectPath.replace(/\\/g, '/')}/.pulsegraph/\` (append-only \`events.jsonl\` + \`graph.json\`, git-friendly).`;
   return `---
 name: pulsegraph
 description: Proof-gated project tracking and project memory via the PulseGraph MCP server. Use for every task in this repository — before touching code call get_project_context, record work with start_task, then finish with complete_task and real evidence.
@@ -25,10 +37,10 @@ description: Proof-gated project tracking and project memory via the PulseGraph 
 
 # PulseGraph — Project Memory & Proof-Gated Tracking
 
-This repository is tracked by **PulseGraph** at \`${project}\`.
+${projectLine}
 MCP server: \`${input.launcherDisplay}\`
 Config: \`${input.mcpConfigPath}\`
-Data: \`${input.projectPath.replace(/\\/g, '/')}/.pulsegraph/\` (append-only \`events.jsonl\` + \`graph.json\`, git-friendly).
+${dataLine}
 
 You are **required** to use these MCP tools for all work in this project.
 
@@ -108,6 +120,14 @@ If the project has no baseline yet:
    work from TODOs/tech debt) and \`edges\`.
    Do not invent history — only what the digest supports.
 
+## If the PulseGraph tools are missing
+
+If \`get_project_context\` / \`start_task\` / \`complete_task\` are not in your tool
+list, this project is **not** connected. Do not silently continue as if it were:
+tell the user to open the dashboard (\`npx pulsegraph ui\`) → Connectors and connect
+this tool, then retry. Never invent a task id, and never report work as tracked
+when no tool call succeeded.
+
 ## Rules
 
 - Never mark work complete without command output or a commit hash as evidence.
@@ -128,6 +148,7 @@ This project uses the PulseGraph MCP server (\`pulsegraph\`) for project memory.
 - **Start:** call \`get_project_context\` (with \`focusFiles\`) before editing code, then \`start_task\` before you begin.
 - **Finish:** call \`complete_task\` with \`workDone\`, \`filesTouched\`, \`impactAreas\`, \`suggestedNextTasks\`, and \`proof.rawEvidence\` containing real test/build/git output. Completion is rejected without it.
 - **Before touching shared code:** call \`query_impact\` for the affected files or modules.
+- **If the PulseGraph tools are not available**, the project is not connected: say so and point the user at \`npx pulsegraph ui\` → Connectors instead of pretending the work was recorded.
 - Full instructions: \`.pulsegraph/SKILL\` guidance injected by PulseGraph (see the tool's skill file). Data lives in \`.pulsegraph/\` and is commit-friendly.
 ${RULES_END}`;
 }
