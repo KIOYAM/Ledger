@@ -1,0 +1,45 @@
+{
+  "name": "pulsegraph",
+  "version": "1.0.0",
+  "description": "Local-first AI Agent Project Tracker & Visual Memory System — MCP server, zero-database event graph, and live dashboard.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "pulsegraph": "bin/pulsegraph.mjs"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "files": [
+    "bin",
+    "packages/*/dist"
+  ],
+  "scripts": {
+    "build": "npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui",
+    "build:core": "npm run build -w @pulsegraph/core",
+    "build:connectors": "npm run build -w @pulsegraph/connectors",
+    "build:mcp": "npm run build -w @pulsegraph/mcp-server",
+    "build:server": "npm run build -w @pulsegraph/server",
+    "build:cli": "npm run build -w @pulsegraph/cli",
+    "build:ui": "npm run build -w @pulsegraph/ui",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test:core && npm run test:connectors && npm run test:mcp && npm run test:server",
+    "test:core": "npm run test -w @pulsegraph/core",
+    "test:connectors": "npm run test -w @pulsegraph/connectors",
+    "test:mcp": "npm run test -w @pulsegraph/mcp-server",
+    "test:server": "npm run test -w @pulsegraph/server",
+    "smoke": "tsx scripts/smoke.ts",
+    "demo": "tsx scripts/demo.ts",
+    "pulsegraph": "tsx packages/cli/src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

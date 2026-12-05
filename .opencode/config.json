@@ -1,0 +1,34 @@
+{
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": "C:\\Users\\ASUS\\.local\\bin\\browse.exe",
+        "args": ["mcp"],
+        "cwd": "C:\\Users\\ASUS",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  },
+  "skills": {
+    "folder": ".opencode/skills",
+    "autoLoad": true
+  },
+  "integrations": {
+    "freebuff": {
+      "connected": true,
+      "projectId": "9b723944-5140-4a35-8aa9-46d281a9ca6c"
+    },
+    "claude": {
+      "connected": true,
+      "configPath": ".claude/"
+    },
+    "opencode": {
+      "connected": true,
+      "configPath": ".opencode/"
+    }
+  }
+}

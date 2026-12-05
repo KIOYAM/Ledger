@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.09), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(168, 85, 247, 0.08), transparent 55%),
+      #070b14;
+    color: #e2e8f0;
+  }
+
+  ::selection {
+    background: rgba(56, 189, 248, 0.28);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1e2a3f transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #1e2a3f;
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #2b3b55;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-pulse-border/80 bg-pulse-surface/70 backdrop-blur;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-5;
+  }
+
+  .mono {
+    @apply font-mono text-[11px];
+  }
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__node {
+  font-family: inherit;
+}
+
+.react-flow__handle {
+  width: 6px;
+  height: 6px;
+  border: none;
+  background: #334155;
+  opacity: 0.9;
+}
+
+.react-flow__edge-path {
+  stroke-linecap: round;
+}
+
+.react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+}
+
+.react-flow__controls-button {
+  background: #0e1626;
+  border-bottom: 1px solid #1e2a3f;
+  color: #94a3b8;
+}
+
+.react-flow__controls-button:hover {
+  background: #121c2e;
+  color: #e2e8f0;
+}
+
+.react-flow__minimap {
+  background: #0b1220;
+  border: 1px solid #1e2a3f;
+  border-radius: 10px;
+}

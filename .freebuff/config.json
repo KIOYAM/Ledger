@@ -1,0 +1,24 @@
+{
+  "projectId": "9b723944-5140-4a35-8aa9-46d281a9ca6c",
+  "name": "ledger",
+  "skills": [
+    "graphify",
+    "find-skills",
+    "h3-prompt-writing"
+  ],
+  "plugins": [
+    "superpowers",
+    "skill-creator",
+    "claude-md-management",
+    "hookify",
+    "notion"
+  ],
+  "mcps": [
+    "browse"
+  ],
+  "integrations": {
+    "freebuff": true,
+    "claude": true,
+    "opencode": true
+  }
+}

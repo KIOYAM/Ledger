@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# PulseGraph regenerates this on every write; the log and graph are worth committing.
+.pulsegraph/report.html
+.pulsegraph/*.pulsegraph-backup-*
+.pulsegraph/connector-audit.jsonl
