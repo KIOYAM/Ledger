@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Bot, Search, ShieldCheck } from 'lucide-react';
 import type { TaskCategory, TaskNode, TaskStatus } from '../types';
 import { STATUS_META, accentFor, categoryLabel, isMixed } from '../lib/meta';
-import { formatDateTime } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { StatusGlyph } from './TaskNodeCard';
 
 type CategoryFilter = 'all' | 'bugfix' | 'enhancement' | 'mixed' | 'refactor' | 'docs' | 'chore';
@@ -114,11 +114,11 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
           return (
             <section
               key={column.status}
-              className="flex min-h-[240px] flex-col overflow-hidden rounded-[10px] border border-pulse-hairline bg-pulse-panel"
+              className="flex min-h-[240px] flex-col rounded-[10px] bg-pulse-canvas"
             >
-              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline bg-pulse-panel-raised px-3 py-2">
+              <header className="flex shrink-0 items-center gap-2 border-b border-pulse-hairline px-3 py-2">
                 <StatusGlyph status={column.status} />
-                <h2 className="truncate text-caption font-semibold uppercase tracking-[0.06em] text-pulse-ink-2">
+                <h2 className="truncate text-caption font-semibold text-pulse-ink-2">
                   {column.title}
                 </h2>
                 <span
@@ -176,7 +176,7 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
         </span>
         <span className="ml-auto flex items-center gap-1 font-mono text-micro text-pulse-ink-3">
           {node.proof?.verified && <ShieldCheck size={10} className="text-pulse-ok" aria-hidden="true" />}
-          {formatDateTime(node.timestamps.completedAt ?? node.timestamps.createdAt).split(' · ')[0]}
+          {formatDate(node.timestamps.completedAt ?? node.timestamps.createdAt)}
         </span>
       </div>
 
@@ -187,7 +187,7 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
       )}
       {node.status === 'pending' && status.dashed && node.impactAreas.length > 0 && (
         <p className="mt-2 truncate font-mono text-micro text-pulse-ink-3">
-          {node.impactAreas.slice(0, 2).join(' · ')}
+          {node.impactAreas.slice(0, 2).join(', ')}
         </p>
       )}
     </button>

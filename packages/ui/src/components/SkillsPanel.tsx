@@ -160,12 +160,12 @@ export default function SkillsPanel({ refreshKey }: { refreshKey?: string }) {
           <div className="panel-inset mt-3 divide-y divide-pulse-hairline text-micro">
             {result.written.map((item) => (
               <p key={item.path} className="truncate px-3 py-1.5 font-mono text-pulse-ink-2">
-                {item.action} · {item.path}
+                {item.action}, {item.path}
               </p>
             ))}
             {result.backups.map((backup) => (
               <p key={backup} className="truncate px-3 py-1.5 font-mono text-pulse-ink-3">
-                backup · {backup}
+                backup, {backup}
               </p>
             ))}
             {result.skipped.map((item) => (

@@ -106,12 +106,12 @@ export default function Timeline({ nodes, onSelect }: TimelineProps) {
         {days.map(({ day, events, completed }) => (
           <section key={day}>
             <header className="sticky top-0 z-10 -mx-2 flex items-center gap-2.5 bg-pulse-canvas px-2 py-2.5">
-              <h2 className="text-caption font-semibold uppercase tracking-[0.06em] text-pulse-ink-2">
+              <h2 className="text-caption font-semibold text-pulse-ink-2">
                 {formatDayHeading(day)}
               </h2>
               <span className="font-mono text-micro tabular-nums text-pulse-ink-3">
                 {events.length} event{events.length === 1 ? '' : 's'}
-                {completed > 0 ? ` · ${completed} completed` : ''}
+                {completed > 0 ? `, ${completed} completed` : ''}
               </span>
               <span className="h-px flex-1 bg-pulse-hairline" aria-hidden="true" />
             </header>

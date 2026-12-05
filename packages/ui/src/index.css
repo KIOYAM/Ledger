@@ -120,6 +120,12 @@ html[data-surface='sand'] {
     height: 100%;
   }
 
+  /* Never a horizontal scrollbar from a wide child. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   /* One focus treatment for the whole dashboard. */
   :focus-visible {
     outline: 2px solid var(--pg-accent);
@@ -180,9 +186,9 @@ html[data-surface='sand'] {
     @apply font-mono text-caption tabular-nums;
   }
 
-  /* Section eyebrow used by every panel heading. */
+  /* Section label: sentence case, untracked, one step below body text. */
   .eyebrow {
-    @apply text-micro font-semibold uppercase text-pulse-ink-3;
+    @apply text-caption font-medium text-pulse-ink-3;
   }
 }
 

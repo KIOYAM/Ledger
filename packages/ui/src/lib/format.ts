@@ -19,7 +19,15 @@ export function isValidDate(value: string | undefined): boolean {
 export function formatDateTime(value: string | undefined): string {
   if (!isValidDate(value)) return '—';
   const date = new Date(value!);
-  return `${DAY_FORMAT.format(date)} · ${TIME_FORMAT.format(date)}`;
+  return `${DAY_FORMAT.format(date)}, ${TIME_FORMAT.format(date)}`;
+}
+
+const SHORT_DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+
+/** Date only: "Dec 5". Use for list rows where the time is noise. */
+export function formatDate(value: string | undefined): string {
+  if (!isValidDate(value)) return '—';
+  return SHORT_DAY.format(new Date(value!));
 }
 
 export function formatTime(value: string | undefined): string {

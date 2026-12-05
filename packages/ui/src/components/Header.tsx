@@ -1,4 +1,4 @@
-import { Activity, Download, FolderGit2, Radio, RefreshCw, ServerOff } from 'lucide-react';
+import { Activity, Download, FolderGit2, Radio, RefreshCw, Search, ServerOff } from 'lucide-react';
 import type { GraphPayload } from '../types';
 import { trimPath } from '../lib/format';
 import ThemeMenu from './ThemeMenu';
@@ -8,9 +8,10 @@ export interface HeaderProps {
   connected: boolean;
   staticMode: boolean;
   onRefresh: () => void;
+  onOpenPalette: () => void;
 }
 
-export default function Header({ data, connected, staticMode, onRefresh }: HeaderProps) {
+export default function Header({ data, connected, staticMode, onRefresh, onOpenPalette }: HeaderProps) {
   const counts = data?.counts;
   const open = counts ? counts.pending + counts.inProgress : 0;
 
@@ -76,6 +77,17 @@ export default function Header({ data, connected, staticMode, onRefresh }: Heade
           </span>
         )}
 
+        <button
+          type="button"
+          onClick={onOpenPalette}
+          className="flex h-7 items-center gap-1.5 rounded-[6px] border border-pulse-hairline bg-pulse-panel pl-1.5 pr-1 text-pulse-ink-3 transition-colors duration-fast ease-craft hover:border-pulse-hairline-strong hover:text-pulse-ink-1"
+          title="Search tasks and views"
+          aria-label="Search tasks and views"
+        >
+          <Search size={12} aria-hidden="true" />
+          <kbd className="hidden font-mono text-micro sm:block">⌘K</kbd>
+        </button>
+
         <ThemeMenu />
 
         {!staticMode && (
@@ -128,7 +140,7 @@ function Metric({
       >
         {value}
       </span>
-      <span className="whitespace-nowrap text-micro uppercase text-pulse-ink-3 sm:mt-1">{label}</span>
+      <span className="whitespace-nowrap text-micro text-pulse-ink-3 sm:mt-1">{label}</span>
     </div>
   );
 }

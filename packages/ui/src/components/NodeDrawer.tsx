@@ -245,7 +245,7 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
             )}
             {progress.pendingTitles.length > 0 && (
               <p className="mt-2 text-micro text-pulse-attention">
-                {progress.pending} step{progress.pending === 1 ? '' : 's'} left: {progress.pendingTitles.slice(0, 2).join(' · ')}
+                {progress.pending} step{progress.pending === 1 ? '' : 's'} left: {progress.pendingTitles.slice(0, 2).join(', ')}
                 {progress.pendingTitles.length > 2 ? ' …' : ''}
               </p>
             )}

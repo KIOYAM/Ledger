@@ -211,5 +211,5 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
 }
 
 function LegendLabel({ children }: { children: React.ReactNode }) {
-  return <span className="text-micro font-semibold uppercase text-pulse-ink-3">{children}</span>;
+  return <span className="text-micro font-semibold text-pulse-ink-3">{children}</span>;
 }
