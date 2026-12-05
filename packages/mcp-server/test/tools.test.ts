@@ -29,6 +29,7 @@ describe('MCP tool surface', () => {
         'scan_existing_project',
         'seed_baseline_graph',
         'start_task',
+        'update_milestones',
       ].sort()
     );
     for (const tool of tools) {

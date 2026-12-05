@@ -200,7 +200,7 @@ export function getToolDefinitions(): ToolDefinition[] {
             type: 'array',
             items: MILESTONE_SCHEMA,
             description:
-              'Final milestone state for this task. Omit to close every declared milestone; pass `done: false` to keep unfinished steps open.',
+              'Final milestone state for this task. Omit to keep every declared milestone as-is; pass `done: false` to keep unfinished steps open. Passed milestones are merged as a patch — unlisted milestones are preserved, not removed.',
           },
           proof: {
             type: 'object',
@@ -219,6 +219,35 @@ export function getToolDefinitions(): ToolDefinition[] {
           },
         },
         required: ['taskId', 'workDone', 'categories', 'proof'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'update_milestones',
+      title: 'Update task milestones',
+      description:
+        'Updates the declared milestones of an in-progress or awaiting-proof task without completing it. Patch semantics: milestones not in the list are preserved, milestones matched by id or title are updated, and new entries are added. Use this to mark individual steps done as work progresses, before calling complete_task.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          taskId: { type: 'string', description: 'uuid returned by start_task.' },
+          milestones: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', description: 'Optional milestone id; matches an existing milestone when present.' },
+                title: { type: 'string', description: 'Concrete, checkable step of this task.' },
+                done: { type: 'boolean', description: 'Whether this step is done.' },
+                doneAt: { type: 'string', description: 'ISO timestamp when the step was done; stamped automatically when omitted.' },
+              },
+              required: ['title'],
+              additionalProperties: false,
+            },
+            description: 'Milestone updates applied as a patch to the task.',
+          },
+        },
+        required: ['taskId', 'milestones'],
         additionalProperties: false,
       },
     },
@@ -424,6 +453,41 @@ export async function callTool(
             result.createdNodes.length > 0
               ? `Task completed and proved. ${result.createdNodes.length} follow-up node(s) added and connected.`
               : 'Task completed and proved.',
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'update_milestones': {
+      const parsed = z.object({
+        taskId: z.string().uuid(),
+        milestones: z.array(
+          z.object({
+            id: z.string().min(1).max(80).optional(),
+            title: z.string().min(1).max(300),
+            done: z.boolean().optional(),
+            doneAt: z.string().optional(),
+          })
+        ),
+      }).safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const node = await withStorage(context, (storage) =>
+          storage.updateMilestones({
+            taskId: parsed.data.taskId,
+            milestones: parsed.data.milestones.map((m) => ({
+              id: m.id,
+              title: m.title,
+              done: m.done,
+              doneAt: m.doneAt,
+            })),
+          })
+        );
+        return ok({
+          taskId: node.id,
+          node,
+          message: `Milestones updated for task "${node.title}".`,
         });
       } catch (error) {
         return errorResult(name, error);

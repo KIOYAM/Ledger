@@ -19,7 +19,7 @@ import {
   type TaskNode,
   type TaskStatus,
 } from './schemas.js';
-import { applyEvent, emptyGraph, replay } from './events.js';
+import { applyEvent, emptyGraph, patchMilestones, replay } from './events.js';
 import { PulseGraphError } from './errors.js';
 import {
   atomicWriteFile,
@@ -253,19 +253,21 @@ export class PulseGraphStorage {
   }
 
   /**
-   * Appends an event, then re-derives the snapshot from the full on-disk log so
-   * concurrent writers (MCP process + UI process) converge instead of clobbering.
+   * Appends an event, then applies it to the in-memory graph and writes the
+   * snapshot. The full log is only replayed on cold start; every subsequent
+   * commit is an O(1) incremental apply instead of an O(n) replay.
    */
   private async commit(event: PulseGraphEvent): Promise<GraphState> {
     EventSchema.parse(event);
     await fs.appendFile(this.eventsPath, `${JSON.stringify(event)}\n`, 'utf8');
-    const events = await this.readEvents();
-    const graph = this.snapshot(events);
+
+    const current = this.graph ?? (await this.snapshot(await this.readEvents()));
+    const graph = applyEvent(current, event);
     await this.writeSnapshot(graph);
     if (this.options.onGraphChanged) {
-      await this.options.onGraphChanged(graph, event);
+      await this.options.onGraphChanged(this.graph!, event);
     }
-    return graph;
+    return this.graph!;
   }
 
   // --------------------------------------------------------------------------
@@ -509,6 +511,43 @@ export class PulseGraphStorage {
         createdNodes,
         createdEdges,
       };
+    });
+  }
+
+  /**
+   * Update milestones mid-task with patch semantics: existing milestones not
+   * mentioned in the incoming list are preserved, matching milestones are
+   * updated, and unmatched entries are added. Nothing is silently removed.
+   */
+  async updateMilestones(input: {
+    taskId: string;
+    milestones: Array<{ id?: string; title: string; done?: boolean; doneAt?: string }>;
+  }): Promise<TaskNode> {
+    return this.enqueue(async () => {
+      await this.initialize();
+      const graph = await this.getGraph();
+      const node = graph.nodes.find((candidate) => candidate.id === input.taskId);
+      if (!node) {
+        throw new PulseGraphError(
+          'NOT_FOUND',
+          `Task ${input.taskId} was not found. Call get_project_context to list valid task ids.`
+        );
+      }
+
+      const timestamp = this.now();
+      const updatedNode: TaskNode = TaskNodeSchema.parse({
+        ...node,
+        milestones: patchMilestones(node.milestones ?? [], input.milestones),
+      });
+
+      await this.commit({
+        id: this.nextId(),
+        type: 'TASK_MILESTONES_UPDATED',
+        timestamp,
+        payload: { nodeId: input.taskId, milestones: input.milestones },
+      });
+
+      return updatedNode;
     });
   }
 
@@ -808,9 +847,10 @@ export class PulseGraphStorage {
  * Exported so the MCP layer and tests share one definition of "valid proof".
  */
 /**
- * Completion is the one place milestones move. Without an explicit list every
- * declared milestone is closed; with one, the list is authoritative and known
- * ids are preserved so history stays stable across edits.
+ * Completion treats a partial milestone list as a patch, not a replacement:
+ * existing milestones not mentioned in the incoming list are preserved.
+ * Omitting milestones no longer silently removes them. Matching is by id
+ * when present, otherwise by title.
  */
 function mergeMilestones(
   existing: TaskNode['milestones'],
@@ -818,26 +858,21 @@ function mergeMilestones(
   timestamp: string,
   nextId: () => string
 ): TaskNode['milestones'] {
-  const byTitle = new Map((existing ?? []).map((milestone) => [milestone.title.toLowerCase(), milestone]));
-
+  // Patch semantics: with no incoming list, preserve every existing milestone.
+  // Omitting milestones never closes them.
   if (!incoming || incoming.length === 0) {
-    return (existing ?? []).map((milestone) => ({
-      ...milestone,
-      done: true,
-      doneAt: milestone.doneAt ?? timestamp,
-    }));
+    return [...(existing ?? [])];
   }
 
-  return incoming.map((milestone) => {
-    const previous = byTitle.get(milestone.title.toLowerCase());
-    const done = milestone.done ?? true;
-    return {
-      id: previous?.id ?? nextId(),
-      title: milestone.title,
-      done,
-      ...(done ? { doneAt: previous?.doneAt ?? timestamp } : {}),
-    };
-  });
+  return patchMilestones(
+    existing ?? [],
+    incoming.map((m) => ({
+      title: m.title,
+      done: m.done,
+      // When a milestone is marked done and has no doneAt yet, stamp it now.
+      ...(m.done ? { doneAt: timestamp } : {}),
+    }))
+  );
 }
 
 export function evaluateProof(

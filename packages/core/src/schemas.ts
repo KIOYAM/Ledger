@@ -86,6 +86,7 @@ export const EventTypeSchema = z.enum([
   'TASK_COMPLETED',
   'TASK_SUGGESTED',
   'TASK_PROOF_REJECTED',
+  'TASK_MILESTONES_UPDATED',
   'BASELINE_BOOTSTRAPPED',
 ]);
 export type EventType = z.infer<typeof EventTypeSchema>;
@@ -294,12 +295,32 @@ export const BaselineBootstrappedEventSchema = z.object({
   payload: BaselineBootstrappedPayloadSchema,
 });
 
+export const TaskMilestonesUpdatedPayloadSchema = z.object({
+  nodeId: z.string().uuid(),
+  milestones: z.array(
+    z.object({
+      id: z.string().min(1).max(80).optional(),
+      title: z.string().min(1).max(300),
+      done: z.boolean().optional(),
+      doneAt: isoDateTime.optional(),
+    })
+  ),
+});
+export type TaskMilestonesUpdatedPayload = z.infer<typeof TaskMilestonesUpdatedPayloadSchema>;
+
+export const TaskMilestonesUpdatedEventSchema = z.object({
+  ...eventBase,
+  type: z.literal('TASK_MILESTONES_UPDATED'),
+  payload: TaskMilestonesUpdatedPayloadSchema,
+});
+
 export const EventSchema = z.discriminatedUnion('type', [
   ProjectAttachedEventSchema,
   TaskStartedEventSchema,
   TaskCompletedEventSchema,
   TaskSuggestedEventSchema,
   TaskProofRejectedEventSchema,
+  TaskMilestonesUpdatedEventSchema,
   BaselineBootstrappedEventSchema,
 ]);
 export type PulseGraphEvent = z.infer<typeof EventSchema>;
@@ -429,11 +450,14 @@ export function categoryColor(categories: TaskCategory[]): string {
 export interface TaskProgress {
   /** `milestones` when the task declared them, otherwise a stage estimate. */
   source: 'milestones' | 'stage';
+  /** Plan progress: milestones done / total (or stage estimate). */
   done: number;
   total: number;
   percent: number;
   pending: number;
   pendingTitles: string[];
+  /** Verified completion: true only when the task is completed with verified proof. */
+  verified: boolean;
 }
 
 const STAGE_PERCENT: Record<TaskStatus, number> = {
@@ -449,28 +473,42 @@ const STAGE_PERCENT: Record<TaskStatus, number> = {
  * Declared milestones win. Without them the percentage is a stage estimate, so
  * the UI can always answer "how much is left" without inventing work: an
  * unproven completion is 85%, never 100%.
+ *
+ * Plan progress and verification are separate facts: `percent` is the plan
+ * progress, `verified` is whether the completion is proven. A task awaiting
+ * proof never shows 100% even when every milestone is done — verification is
+ * outstanding work.
  */
 export function taskProgress(
   node: Pick<TaskNode, 'milestones' | 'status' | 'proof'>
 ): TaskProgress {
   const milestones = node.milestones ?? [];
+  const verified = node.status === 'completed' && Boolean(node.proof?.verified);
+  const awaitingProof = node.status === 'awaiting_proof';
+
   if (milestones.length > 0) {
     const doneMilestones = milestones.filter((milestone) => milestone.done);
     const done = doneMilestones.length;
     const total = milestones.length;
+    let percent = Math.round((done / total) * 100);
+    // A task awaiting proof is not complete, even when every milestone is done.
+    if (awaitingProof && percent === 100) {
+      percent = 95;
+    }
     return {
       source: 'milestones',
       done,
       total,
-      percent: Math.round((done / total) * 100),
+      percent,
       pending: total - done,
       pendingTitles: milestones.filter((milestone) => !milestone.done).map((m) => m.title),
+      verified,
     };
   }
 
   const percent =
     node.status === 'completed' && node.proof?.verified ? 100 : STAGE_PERCENT[node.status];
-  return { source: 'stage', done: 0, total: 0, percent, pending: 0, pendingTitles: [] };
+  return { source: 'stage', done: 0, total: 0, percent, pending: 0, pendingTitles: [], verified };
 }
 
 export function statusColor(status: TaskStatus): string {

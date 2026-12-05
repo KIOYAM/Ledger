@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Boxes, LayoutGrid, ListTree, Network, PlugZap } from 'lucide-react';
 import Header from './components/Header';
 import NeuralFlow from './components/NeuralFlow';
@@ -7,6 +7,7 @@ import Timeline from './components/Timeline';
 import Connectors from './components/Connectors';
 import Workspace from './components/Workspace';
 import NodeDrawer from './components/NodeDrawer';
+import CommandPalette, { type PaletteTab } from './components/CommandPalette';
 import { EmptyState, ErrorState, LoadingState } from './components/States';
 import { useGraphData } from './lib/useGraphData';
 import { apiPost } from './lib/api';
@@ -25,6 +26,7 @@ export default function App() {
   const { data, connected, error, staticMode, reload } = useGraphData();
   const [tab, setTab] = useState<TabId>('flow');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const selected = useMemo(
     () => (selectedId ? data?.nodes.find((node) => node.id === selectedId) ?? null : null),
@@ -34,6 +36,19 @@ export default function App() {
   const openNode = (id: string) => setSelectedId(id);
   /** Open the drawer in place: the view you clicked from stays put. */
   const jumpToNode = (id: string) => setSelectedId(id);
+
+  // One shortcut for the whole app; the palette is the fallback when the
+  // user does not remember which board holds a task.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((value) => !value);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   /** Switch the server's active project, then land on the requested node. */
   const openProject = async (rootPath: string, nodeId?: string) => {
@@ -46,7 +61,13 @@ export default function App() {
   if (!data) {
     return (
       <div className="flex h-full flex-col">
-        <Header data={null} connected={false} staticMode={staticMode} onRefresh={() => void reload()} />
+        <Header
+          data={null}
+          connected={false}
+          staticMode={staticMode}
+          onRefresh={() => void reload()}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
         {error ? <ErrorState message={error} onRetry={() => void reload()} /> : <LoadingState />}
       </div>
     );
@@ -63,7 +84,13 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <Header data={data} connected={connected} staticMode={staticMode} onRefresh={() => void reload()} />
+      <Header
+        data={data}
+        connected={connected}
+        staticMode={staticMode}
+        onRefresh={() => void reload()}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
 
       <nav
         role="tablist"
@@ -140,6 +167,14 @@ export default function App() {
           <Connectors data={data} staticMode={staticMode} onReload={reload} />
         )}
       </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        nodes={data.nodes}
+        onClose={() => setPaletteOpen(false)}
+        onOpenTask={jumpToNode}
+        onOpenView={(tab: PaletteTab) => setTab(tab)}
+      />
 
       {selected && (
         <NodeDrawer

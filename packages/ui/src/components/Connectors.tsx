@@ -417,7 +417,7 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
                               aria-hidden="true"
                             />
                             <span className="truncate font-mono">{trimPath(config.path, 42)}</span>
-                            <span className="ml-auto shrink-0 uppercase">{config.scope}</span>
+                            <span className="ml-auto shrink-0">{config.scope}</span>
                           </li>
                         ))}
                       </ul>
@@ -482,15 +482,15 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
             <div className="panel-inset divide-y divide-pulse-hairline text-caption">
               {applyResult.applied.map((item) => (
                 <p key={item.path} className="truncate px-3 py-1.5 font-mono text-pulse-ink-2">
-                  {item.action} · {item.path}
+                  {item.action}, {item.path}
                 </p>
               ))}
               {applyResult.backups.map((backup) => (
                 <p key={backup} className="truncate px-3 py-1.5 font-mono text-pulse-ink-3">
-                  backup · {backup}
+                  backup, {backup}
                 </p>
               ))}
-              <p className="truncate px-3 py-1.5 font-mono text-pulse-ink-3">audit · {applyResult.auditPath}</p>
+              <p className="truncate px-3 py-1.5 font-mono text-pulse-ink-3">audit, {applyResult.auditPath}</p>
             </div>
           </Section>
         )}
@@ -608,7 +608,7 @@ function PlanModal({
                 <span className="min-w-0 flex-1 truncate font-mono text-micro text-pulse-ink-2" title={change.path}>
                   {change.path}
                 </span>
-                <span className="text-micro uppercase text-pulse-ink-3">{change.kind}</span>
+                <span className="text-micro text-pulse-ink-3">{change.kind}</span>
               </header>
               <p className="bg-pulse-panel px-3 py-1.5 text-micro text-pulse-ink-3">{change.note}</p>
               <pre className="max-h-44 overflow-auto border-t border-pulse-hairline bg-pulse-inset px-3 py-2 font-mono text-micro leading-relaxed text-pulse-ink-2">

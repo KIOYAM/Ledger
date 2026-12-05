@@ -40,7 +40,7 @@ export function accentFor(categories: TaskCategory[]): string {
 
 export function categoryLabel(categories: TaskCategory[]): string {
   if (isMixed(categories)) return MIXED_META.label;
-  return categories.map((category) => CATEGORY_META[category].label).join(' · ');
+  return categories.map((category) => CATEGORY_META[category].label).join(', ');
 }
 
 export interface StatusMeta {
