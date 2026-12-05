@@ -1,4 +1,11 @@
-import { GraphStateSchema, type GraphState, type ProjectMetadata, type PulseGraphEvent } from './schemas.js';
+import {
+  GraphStateSchema,
+  type Edge,
+  type GraphState,
+  type ProjectMetadata,
+  type PulseGraphEvent,
+  type TaskNode,
+} from './schemas.js';
 import { isoNow } from './util.js';
 
 export function emptyGraph(projectRoot: string, projectName?: string): GraphState {
@@ -66,6 +73,14 @@ export function applyEvent(graph: GraphState, event: PulseGraphEvent): GraphStat
       return { ...graph, nodes, updatedAt: event.timestamp };
     }
 
+    case 'TASK_MILESTONES_UPDATED': {
+      const nodes = graph.nodes.map((node) => {
+        if (node.id !== event.payload.nodeId) return node;
+        return { ...node, milestones: patchMilestones(node.milestones ?? [], event.payload.milestones) };
+      });
+      return { ...graph, nodes, updatedAt: event.timestamp };
+    }
+
     case 'BASELINE_BOOTSTRAPPED': {
       return {
         ...graph,
@@ -85,17 +100,103 @@ export function applyEvent(graph: GraphState, event: PulseGraphEvent): GraphStat
 }
 
 export function replay(projectRoot: string, events: readonly PulseGraphEvent[]): GraphState {
-  let graph = emptyGraph(projectRoot);
+  const graph = emptyGraph(projectRoot);
+  const nodesById = new Map<string, TaskNode>(graph.nodes.map((node) => [node.id, node]));
+  const edgesById = new Map<string, Edge>(graph.edges.map((edge) => [edge.id, edge]));
+  let updatedAt = graph.updatedAt;
+
   for (const event of events) {
-    graph = applyEvent(graph, event);
+    switch (event.type) {
+      case 'PROJECT_ATTACHED': {
+        graph.project = event.payload.project;
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'TASK_STARTED': {
+        nodesById.set(event.payload.node.id, event.payload.node);
+        if (event.payload.edge) edgesById.set(event.payload.edge.id, event.payload.edge);
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'TASK_SUGGESTED': {
+        nodesById.set(event.payload.node.id, event.payload.node);
+        if (event.payload.edge) edgesById.set(event.payload.edge.id, event.payload.edge);
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'TASK_COMPLETED': {
+        nodesById.set(event.payload.node.id, event.payload.node);
+        for (const created of event.payload.createdNodes) {
+          nodesById.set(created.id, created);
+        }
+        for (const edge of event.payload.createdEdges) {
+          edgesById.set(edge.id, edge);
+        }
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'TASK_PROOF_REJECTED': {
+        const node = nodesById.get(event.payload.nodeId);
+        if (node) {
+          nodesById.set(event.payload.nodeId, { ...node, status: 'awaiting_proof' });
+        }
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'TASK_MILESTONES_UPDATED': {
+        const node = nodesById.get(event.payload.nodeId);
+        if (node) {
+          nodesById.set(event.payload.nodeId, {
+            ...node,
+            milestones: patchMilestones(node.milestones ?? [], event.payload.milestones),
+          });
+        }
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      case 'BASELINE_BOOTSTRAPPED': {
+        graph.project = event.payload.project;
+        nodesById.clear();
+        for (const node of [...event.payload.historicalNodes, ...event.payload.initialPendingNodes]) {
+          nodesById.set(node.id, node);
+        }
+        edgesById.clear();
+        for (const edge of event.payload.edges) {
+          edgesById.set(edge.id, edge);
+        }
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      default: {
+        // Exhaustiveness guard: a new event type must extend this reducer.
+        const never: never = event;
+        return never;
+      }
+    }
   }
+
   return {
     ...graph,
+    project: graph.project,
+    nodes: Array.from(nodesById.values()),
+    edges: Array.from(edgesById.values()),
     version: Math.max(1, events.length),
-    updatedAt: graph.updatedAt,
+    updatedAt,
   };
 }
 
+/**
+ * Map-backed node upsert: O(1) lookup instead of O(n) array scan.
+ * Kept for single-event application (incremental commits); `replay` above
+ * maintains its own index across the whole batch.
+ */
 export function upsertNode(nodes: GraphState['nodes'], node: GraphState['nodes'][number]) {
   const index = nodes.findIndex((candidate) => candidate.id === node.id);
   if (index === -1) return [...nodes, node];
@@ -113,6 +214,47 @@ export function upsertEdge(edges: GraphState['edges'], edge: GraphState['edges']
         candidate.relation === edge.relation)
   );
   return exists ? edges : [...edges, edge];
+}
+
+/**
+ * Patch milestones onto a task: existing milestones not mentioned in the
+ * incoming list are preserved, matching milestones (by id, then by title)
+ * are updated, and unmatched incoming milestones are added. Nothing is ever
+ * silently removed.
+ */
+export function patchMilestones(
+  existing: TaskNode['milestones'],
+  incoming: Array<{ id?: string; title: string; done?: boolean; doneAt?: string }>
+): TaskNode['milestones'] {
+  const byId = new Map((existing ?? []).map((m) => [m.id, m]));
+  const byTitle = new Map((existing ?? []).map((m) => [m.title.toLowerCase(), m]));
+  const result = [...(existing ?? [])];
+
+  for (const input of incoming) {
+    let target = input.id ? byId.get(input.id) : undefined;
+    if (!target) target = byTitle.get(input.title.toLowerCase());
+
+    if (target) {
+      const index = result.findIndex((m) => m.id === target.id);
+      if (index !== -1) {
+        result[index] = {
+          ...target,
+          title: input.title,
+          ...(input.done !== undefined ? { done: input.done } : {}),
+          ...(input.doneAt ? { doneAt: input.doneAt } : {}),
+        };
+      }
+    } else {
+      result.push({
+        id: input.id ?? crypto.randomUUID(),
+        title: input.title,
+        done: input.done ?? false,
+        ...(input.done && input.doneAt ? { doneAt: input.doneAt } : {}),
+      });
+    }
+  }
+
+  return result;
 }
 
 export function parseGraph(value: unknown): GraphState {

@@ -130,9 +130,9 @@ export async function writeReport(options: WriteReportOptions): Promise<string> 
 }
 
 /**
- * Report hook for the storage engine: regenerates `report.html` after every
- * write. A missing UI bundle downgrades to a one-time warning instead of
- * breaking every task write.
+ * Report hook for the storage engine: regenerates `report.html` on a debounce
+ * timer instead of after every single task write. A missing UI bundle
+ * downgrades to a one-time warning instead of breaking every task write.
  */
 export function createReportHook(options: {
   projectRoot: string;
@@ -141,8 +141,14 @@ export function createReportHook(options: {
 }): (graph: GraphState) => Promise<void> {
   let templatePath: string | null = null;
   let warned = false;
+  let timer: NodeJS.Timeout | null = null;
+  let pendingGraph: GraphState | null = null;
 
-  return async (graph: GraphState) => {
+  const flush = async () => {
+    timer = null;
+    const graph = pendingGraph;
+    pendingGraph = null;
+    if (!graph) return;
     try {
       if (!templatePath) {
         templatePath = await resolveUiTemplatePath(options.templatePath);
@@ -164,5 +170,12 @@ export function createReportHook(options: {
         );
       }
     }
+  };
+
+  return async (graph: GraphState): Promise<void> => {
+    pendingGraph = graph;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(flush, 500);
+    // Resolve immediately; report generation happens on the debounce timer.
   };
 }

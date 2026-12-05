@@ -128,6 +128,10 @@ function summarise(rootPath: string, active: string, graph: GraphState | null): 
     .filter((value): value is string => typeof value === 'string')
     .sort();
 
+  // `graph.updatedAt` captures the last write (including proof rejections and
+  // milestone updates) that node timestamps alone would miss.
+  if (graph.updatedAt) stamps.push(graph.updatedAt);
+
   const open: WorkspaceNodeRef[] = [...pending, ...inProgress, ...awaitingProof]
     .map((node) => {
       const progress = taskProgress(node);
@@ -160,7 +164,7 @@ function summarise(rootPath: string, active: string, graph: GraphState | null): 
       completed: completed.length,
       unprovenCompleted: unprovenCompleted.length,
     },
-    progress: { percent, milestonesDone, milestonesTotal, pendingTasks: pending.length + inProgress.length },
+    progress: { percent, milestonesDone, milestonesTotal, pendingTasks: pending.length + inProgress.length + awaitingProof.length },
     lastActivityAt: stamps.length > 0 ? stamps[stamps.length - 1]! : null,
     open: open.slice(0, 4),
   };
@@ -182,7 +186,8 @@ export async function buildWorkspace(activeRoot: string): Promise<WorkspacePaylo
       (totals, project) => ({
         projects: totals.projects + (project.exists ? 1 : 0),
         total: totals.total + project.counts.total,
-        open: totals.open + project.counts.pending + project.counts.inProgress,
+        // Remaining work includes awaiting-proof tasks: they are not complete.
+        open: totals.open + project.counts.pending + project.counts.inProgress + project.counts.awaitingProof,
         awaitingProof: totals.awaitingProof + project.counts.awaitingProof,
         completed: totals.completed + project.counts.completed,
         milestonesDone: totals.milestonesDone + project.progress.milestonesDone,

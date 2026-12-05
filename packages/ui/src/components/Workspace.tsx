@@ -28,9 +28,22 @@ export default function Workspace({ activeRoot, onOpenProject }: WorkspaceProps)
     }
   }, []);
 
+  // Initial load plus reload on focus and when the active project changes.
   useEffect(() => {
     void load();
   }, [load, activeRoot]);
+
+  // Poll workspace every 15 seconds and re-fetch on window focus so non-active
+  // projects stay fresh without per-project watchers.
+  useEffect(() => {
+    const interval = window.setInterval(load, 15_000);
+    const onFocus = () => void load();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [load]);
 
   useEffect(() => {
     const term = query.trim();
@@ -216,12 +229,13 @@ function ProjectCard({
   onOpenNode: (nodeId: string) => void;
 }) {
   const progress = {
-    source: 'stage' as const,
+    source: project.progress.milestonesTotal > 0 ? ('milestones' as const) : ('stage' as const),
     done: project.progress.milestonesDone,
     total: project.progress.milestonesTotal,
     percent: project.progress.percent,
     pending: 0,
     pendingTitles: [],
+    verified: false,
   };
 
   return (
@@ -367,7 +381,7 @@ function Metric({
       >
         {value}
       </span>
-      <span className="whitespace-nowrap text-micro uppercase text-pulse-ink-3">{label}</span>
+      <span className="whitespace-nowrap text-micro text-pulse-ink-3">{label}</span>
     </div>
   );
 }

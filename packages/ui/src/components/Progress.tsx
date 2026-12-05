@@ -48,7 +48,7 @@ export function ProgressCaption({ progress }: { progress: TaskProgress }) {
   }
   return (
     <span className="text-micro text-pulse-ink-3">
-      {progress.percent}% · stage estimate, no milestones declared
+      {progress.percent}%, stage estimate, no milestones declared
     </span>
   );
 }

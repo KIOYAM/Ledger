@@ -104,7 +104,7 @@ function TaskNodeCard({ data, selected }: NodeProps) {
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <Icon size={11} className="shrink-0" style={{ color: accent }} aria-hidden="true" />
         <span
-          className="truncate text-micro font-semibold uppercase"
+          className="truncate text-micro font-semibold"
           style={{ color: accent }}
           title={mixed ? 'Bug fix + enhancement' : CATEGORY_META[node.categories[0] ?? 'chore'].label}
         >
