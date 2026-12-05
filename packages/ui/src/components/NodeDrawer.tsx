@@ -98,6 +98,20 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
             '[data-drawer-reveal]',
             { y: 6, opacity: 0, duration: 0.24, stagger: 0.035, clearProps: 'opacity,transform' },
             0.06
+          )
+          // Verified proof is the one state worth a distinct beat: it settles
+          // into place instead of merely appearing.
+          .from(
+            '[data-proof-stamp]',
+            {
+              scale: 0.975,
+              opacity: 0,
+              transformOrigin: 'left top',
+              duration: 0.3,
+              ease: 'power2.out',
+              clearProps: 'opacity,transform',
+            },
+            0.12
           );
       });
       media.add('(prefers-reduced-motion: reduce)', () => {
@@ -269,7 +283,10 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
             }
           >
             {node.proof ? (
-              <div className="panel-inset overflow-hidden">
+              <div
+                className="panel-inset overflow-hidden"
+                {...(node.proof.verified ? { 'data-proof-stamp': '' } : {})}
+              >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-pulse-hairline px-3 py-2">
                   <span className="text-micro font-medium text-pulse-ink-2">
                     {PROOF_TYPE_LABEL[node.proof.proofType] ?? node.proof.proofType}

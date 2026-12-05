@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { Bot, Search, ShieldCheck } from 'lucide-react';
 import type { TaskCategory, TaskNode, TaskStatus } from '../types';
 import { STATUS_META, accentFor, categoryLabel, isMixed } from '../lib/meta';
@@ -32,6 +34,32 @@ export interface KanbanProps {
 export default function Kanban({ nodes, onSelect }: KanbanProps) {
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [search, setSearch] = useState('');
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  // A filter is a new answer to the same question, so the cards it returns
+  // arrive together rather than snapping into place. Never on first paint.
+  const settled = useRef(false);
+  useGSAP(
+    () => {
+      if (!settled.current) {
+        settled.current = true;
+        return;
+      }
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-kanban-card]', {
+          y: 7,
+          opacity: 0,
+          duration: 0.24,
+          stagger: { each: 0.012, from: 'start' },
+          ease: 'power2.out',
+          clearProps: 'opacity,transform',
+        });
+      });
+      return () => media.revert();
+    },
+    { dependencies: [filter, search], scope: gridRef }
+  );
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -99,7 +127,10 @@ export default function Kanban({ nodes, onSelect }: KanbanProps) {
         </span>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4">
+      <div
+        ref={gridRef}
+        className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 xl:grid-cols-4"
+      >
         {COLUMNS.map((column) => {
           const items = filtered
             .filter((node) => node.status === column.status)
@@ -157,8 +188,9 @@ function KanbanCard({ node, onSelect }: { node: TaskNode; onSelect: (id: string)
   return (
     <button
       type="button"
+      data-kanban-card
       onClick={() => onSelect(node.id)}
-      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel p-2.5 text-left transition-[border-color,box-shadow] duration-fast ease-craft hover:border-pulse-hairline-strong hover:shadow-[0_8px_20px_-16px_rgba(0,0,0,0.55)]"
+      className="w-full rounded-[8px] border border-pulse-hairline bg-pulse-panel p-2.5 text-left transition-[border-color,box-shadow,transform] duration-fast ease-craft motion-safe:hover:-translate-y-px hover:border-pulse-hairline-strong hover:shadow-[0_8px_20px_-16px_rgba(0,0,0,0.55)]"
       style={{
         borderStyle: node.status === 'pending' ? 'dashed' : 'solid',
         boxShadow: `inset 2px 0 0 ${accent}`,

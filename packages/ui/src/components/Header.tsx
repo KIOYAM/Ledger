@@ -1,6 +1,10 @@
-import { Activity, Download, FolderGit2, Radio, RefreshCw, Search, ServerOff } from 'lucide-react';
+import { useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { Download, FolderGit2, Radio, RefreshCw, Search, ServerOff } from 'lucide-react';
 import type { GraphPayload } from '../types';
 import { trimPath } from '../lib/format';
+import Mark from './Mark';
 import ThemeMenu from './ThemeMenu';
 
 export interface HeaderProps {
@@ -18,11 +22,9 @@ export default function Header({ data, connected, staticMode, onRefresh, onOpenP
   return (
     <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-pulse-hairline bg-pulse-canvas px-5 py-3">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-pulse-hairline bg-pulse-panel">
-          <Activity size={15} className="text-pulse-primary" aria-hidden="true" />
-        </span>
+        <Mark size={28} />
         <div className="min-w-0 leading-tight">
-          <h1 className="text-title font-semibold text-pulse-ink-1">PulseGraph</h1>
+          <h1 className="text-heading font-semibold tracking-[-0.02em] text-pulse-ink-1">PulseGraph</h1>
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
             <p
               className="min-w-0 truncate text-micro text-pulse-ink-3"
@@ -129,7 +131,8 @@ function Metric({
 }) {
   return (
     <div className="flex flex-1 flex-row items-baseline gap-1.5 px-3 py-1.5 leading-none sm:min-w-[64px] sm:flex-none sm:flex-col sm:justify-center">
-      <span
+      <CountUp
+        value={value}
         className={`font-mono text-metric font-semibold tabular-nums ${
           tone === 'attention'
             ? 'text-pulse-attention'
@@ -137,10 +140,57 @@ function Metric({
               ? 'text-pulse-ink-1'
               : 'text-pulse-ink-2'
         }`}
-      >
-        {value}
-      </span>
+      />
       <span className="whitespace-nowrap text-micro text-pulse-ink-3 sm:mt-1">{label}</span>
     </div>
+  );
+}
+
+/**
+ * Motion that answers a question: when a count changes, the number travels to
+ * its new value so the eye can see which metric moved. First paint is static.
+ */
+function CountUp({ value, className }: { value: number; className: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const previous = useRef<number | null>(null);
+
+  useGSAP(
+    () => {
+      const element = ref.current;
+      if (!element) return;
+      const from = previous.current;
+      previous.current = value;
+      if (from === null || from === value) {
+        element.textContent = String(value);
+        return;
+      }
+
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        const tween = { value: from };
+        gsap.to(tween, {
+          value,
+          duration: 0.45,
+          ease: 'power2.out',
+          onUpdate: () => {
+            element.textContent = String(Math.round(tween.value));
+          },
+          onComplete: () => {
+            element.textContent = String(value);
+          },
+        });
+      });
+      media.add('(prefers-reduced-motion: reduce)', () => {
+        element.textContent = String(value);
+      });
+      return () => media.revert();
+    },
+    { dependencies: [value], scope: ref }
+  );
+
+  return (
+    <span ref={ref} className={className}>
+      {value}
+    </span>
   );
 }

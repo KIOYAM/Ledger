@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { ArrowRight, CornerDownLeft, FileText, LayoutGrid, ListTree, Network, PlugZap, Search } from 'lucide-react';
 import type { TaskNode } from '../types';
 import { formatDate } from '../lib/format';
@@ -39,6 +41,28 @@ export default function CommandPalette({
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  // The palette arrives, it does not slide: a short scale settle makes it feel
+  // placed under the cursor without delaying the first keystroke.
+  useGSAP(
+    () => {
+      if (!open || !panelRef.current) return;
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(panelRef.current, {
+          y: -6,
+          scale: 0.985,
+          opacity: 0,
+          duration: 0.18,
+          ease: 'power2.out',
+          clearProps: 'opacity,transform',
+        });
+      });
+      return () => media.revert();
+    },
+    { dependencies: [open], scope: panelRef }
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -115,6 +139,7 @@ export default function CommandPalette({
       />
 
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Search tasks and views"
