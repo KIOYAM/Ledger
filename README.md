@@ -19,16 +19,39 @@ npx pulsegraph export    # single-file, offline report.html
 Requires **Node.js 20+** and (for bootstrapping) `git`.
 
 ```bash
-git clone <this-repo> pulsegraph
+npm install -g pulsegraph    # or use without installing: npx pulsegraph ui
+pulsegraph ui                # dashboard on http://127.0.0.1:4321
+```
+
+Nothing else is required: the dashboard bundle ships inside the package, and the
+CLI is pre-bundled, so there is no build step and no TypeScript at runtime.
+
+### From source
+
+```bash
+git clone https://github.com/KIOYAM/Ledger.git pulsegraph
 cd pulsegraph
 npm install
 npm run build
 node bin/pulsegraph.mjs ui
 ```
 
-`npm run build` compiles the TypeScript packages and bundles the dashboard into a
-single `packages/ui/dist/index.html` (~520 KB) that is also the template for the
-offline report.
+`npm run build` compiles the TypeScript packages, bundles the dashboard into a
+single `packages/ui/dist/index.html` (~520 KB, also the template for the offline
+report), and finally inlines the private `@pulsegraph/*` workspaces into
+`packages/cli/dist/index.js` so the published package has no workspace deps.
+
+### Verifying a release locally
+
+```bash
+npm pack --pack-destination .        # runs build + typecheck + tests first
+npm install -g ./pulsegraph-1.0.0.tgz
+pulsegraph --help
+pulsegraph ui --no-open --port 4399
+```
+
+Published runtime dependencies are only `express`, `zod` and
+`@modelcontextprotocol/sdk`; everything else is inlined.
 
 ## Quick start
 

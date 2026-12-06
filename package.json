@@ -1,21 +1,45 @@
 {
   "name": "pulsegraph",
   "version": "1.0.0",
-  "description": "Local-first AI Agent Project Tracker & Visual Memory System — MCP server, zero-database event graph, and live dashboard.",
+  "description": "Local-first AI agent project tracker & visual memory system — MCP server, zero-database event graph, and live dashboard.",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "bin": {
     "pulsegraph": "bin/pulsegraph.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KIOYAM/Ledger.git"
+  },
+  "homepage": "https://github.com/KIOYAM/Ledger#readme",
+  "bugs": {
+    "url": "https://github.com/KIOYAM/Ledger/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "project-tracker",
+    "knowledge-graph",
+    "dashboard",
+    "local-first",
+    "claude-code",
+    "opencode",
+    "developer-tools"
+  ],
   "workspaces": [
     "packages/*"
   ],
   "files": [
     "bin",
-    "packages/*/dist"
+    "packages/cli/dist/index.js",
+    "packages/ui/dist"
   ],
   "scripts": {
-    "build": "npm run build:tokens && npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui",
+    "build": "npm run build:tokens && npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui && npm run build:bundle",
     "build:tokens": "npm run build -w @pulsegraph/tokens",
     "build:core": "npm run build -w @pulsegraph/core",
     "build:connectors": "npm run build -w @pulsegraph/connectors",
@@ -23,6 +47,8 @@
     "build:server": "npm run build -w @pulsegraph/server",
     "build:cli": "npm run build -w @pulsegraph/cli",
     "build:ui": "npm run build -w @pulsegraph/ui",
+    "build:bundle": "node scripts/bundle-cli.mjs",
+    "prepack": "npm run build && npm run typecheck && npm test",
     "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:core && npm run test:connectors && npm run test:mcp && npm run test:server",
@@ -34,18 +60,18 @@
     "demo": "tsx scripts/demo.ts",
     "pulsegraph": "tsx packages/cli/src/index.ts"
   },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "express": "^5.0.0",
+    "zod": "^3.23.8"
+  },
   "devDependencies": {
     "@types/express": "^5.0.6",
+    "@types/glob": "^8.1.0",
     "@types/node": "^22.20.7",
+    "glob": "^15.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.9.3",
     "vitest": "^2.1.8"
-  },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "dependencies": {
-    "@types/glob": "^8.1.0",
-    "glob": "^15.0.0"
   }
 }
