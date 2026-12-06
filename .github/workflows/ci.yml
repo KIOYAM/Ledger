@@ -20,11 +20,13 @@ jobs:
       matrix:
         node: [20, 22]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
-          # an empty runner, so fetch every ref instead of the single commit.
-          fetch-depth: 0
+      # actions/checkout fetches the pushed commit by SHA, which this repository
+      # rejects from an empty runner ("mismatched algorithms: client sha1; server
+      # sha256"), while a plain branch clone works, so clone by branch instead.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - uses: actions/setup-node@v4
         with:
@@ -47,11 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: verify
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
-          # an empty runner, so fetch every ref instead of the single commit.
-          fetch-depth: 0
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - uses: actions/setup-node@v4
         with:
@@ -100,11 +101,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: verify
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
-          # an empty runner, so fetch every ref instead of the single commit.
-          fetch-depth: 0
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - uses: actions/setup-node@v4
         with:
