@@ -131,7 +131,7 @@ export default function Timeline({ nodes, onSelect }: TimelineProps) {
                     <button
                       type="button"
                       onClick={() => onSelect(event.nodeId)}
-                      className="group my-0.5 grid w-full grid-cols-[72px_1fr_auto] items-start gap-2 rounded-[6px] px-2 py-1.5 text-left transition-colors duration-fast ease-craft hover:bg-white/[0.03]"
+                      className="group my-0.5 grid w-full grid-cols-[72px_1fr_auto] items-start gap-2 rounded-[6px] px-2 py-1.5 text-left transition-colors duration-fast ease-craft hover:bg-pulse-inset"
                     >
                       <span className="whitespace-nowrap pt-0.5 font-mono text-micro tabular-nums text-pulse-ink-3">
                         {formatTime(event.at)}
@@ -140,7 +140,7 @@ export default function Timeline({ nodes, onSelect }: TimelineProps) {
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5">
                           <Icon size={11} style={{ color: meta.color }} className="shrink-0" aria-hidden="true" />
-                          <span className="truncate text-body text-pulse-ink-1 group-hover:text-white">
+                          <span className="truncate text-body text-pulse-ink-1 group-hover:text-pulse-ink-1">
                             {event.title}
                           </span>
                         </span>

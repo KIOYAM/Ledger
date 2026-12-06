@@ -88,7 +88,7 @@ function TaskNodeCard({ data, selected }: NodeProps) {
   return (
     <div
       data-pg-node
-      className={`relative flex h-[114px] w-[288px] flex-col overflow-hidden rounded-[10px] border bg-pulse-panel text-left transition-[border-color,box-shadow,background-color] duration-fast ease-craft ${
+      className={`relative flex h-[118px] w-[288px] flex-col overflow-hidden rounded-[10px] border bg-pulse-panel text-left transition-[border-color,box-shadow,background-color] duration-fast ease-craft ${
         node.status === 'pending' ? 'border-dashed' : ''
       } ${selected ? '' : 'hover:border-pulse-hairline-strong hover:bg-pulse-panel-raised'}`}
       style={{
@@ -110,10 +110,10 @@ function TaskNodeCard({ data, selected }: NodeProps) {
         >
           {mixed ? 'Mixed' : CATEGORY_META[node.categories[0] ?? 'chore'].label}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <StatusGlyph status={node.status} title={status.label} />
           <span
-            className={`text-micro font-medium ${needsAttention ? 'text-orange-300' : 'text-pulse-ink-3'}`}
+            className={`text-micro font-medium ${needsAttention ? 'text-pulse-attention' : 'text-pulse-ink-3'}`}
           >
             {status.label}
           </span>
@@ -121,7 +121,7 @@ function TaskNodeCard({ data, selected }: NodeProps) {
       </div>
 
       <div className="min-h-0 px-3 pt-1.5">
-        <p className="line-clamp-2 min-h-[36px] text-title font-semibold text-pulse-ink-1">
+        <p className="line-clamp-2 min-h-[36px] text-[13px] font-semibold leading-[18px] text-pulse-ink-1">
           {node.title}
         </p>
         <p className="mt-1 line-clamp-1 text-caption text-pulse-ink-2" title={node.reason}>
@@ -138,26 +138,26 @@ function TaskNodeCard({ data, selected }: NodeProps) {
         </span>
         {progress.source === 'milestones' ? (
           <span
-            className="shrink-0 rounded-sm bg-white/5 px-1 font-mono text-pulse-ink-2"
+            className="shrink-0 rounded-sm bg-pulse-inset px-1 font-mono text-pulse-ink-2"
             title={`${progress.pending} milestone${progress.pending === 1 ? '' : 's'} left`}
           >
             {progress.done}/{progress.total}
           </span>
         ) : (
           historical && (
-            <span className="shrink-0 rounded-sm bg-white/5 px-1 text-pulse-ink-3">history</span>
+            <span className="shrink-0 rounded-sm bg-pulse-inset px-1 text-pulse-ink-3">history</span>
           )
         )}
         {/* Keeps the proof badge flush right whether or not it is present. */}
         <span className="ml-auto" />
         {hasProof && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-emerald-400">
+          <span className="inline-flex shrink-0 items-center gap-1 text-pulse-ok">
             <ShieldCheck size={10} aria-hidden="true" />
             proof
           </span>
         )}
         {!hasProof && node.status === 'completed' && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-amber-400">
+          <span className="inline-flex shrink-0 items-center gap-1 text-pulse-warn">
             <ShieldAlert size={10} aria-hidden="true" />
             unproven
           </span>
@@ -165,7 +165,7 @@ function TaskNodeCard({ data, selected }: NodeProps) {
       </div>
 
       {progress.source === 'milestones' && (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.06]">
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-pulse-inset">
           <span
             className="block h-full"
             style={{ width: `${progress.percent}%`, background: progress.percent >= 100 ? 'var(--pg-ok)' : accent }}

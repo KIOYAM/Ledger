@@ -554,22 +554,32 @@ export function layoutCluster(
     clusters.get(clusterKey)!.push(node);
   }
 
-  const clusterEntries = Array.from(clusters.entries());
-  const clusterRadius = Math.min(options.width, options.height) * 0.35;
-  const centerX = options.centerX ?? options.width / 2;
-  const centerY = options.centerY ?? options.height / 2;
+  // Fixed-width labels need horizontal room: a ring of nodes packed at a
+  // 60px radius put every task title on top of its neighbour. Clusters get a
+  // grid cell, and each cluster lays its own nodes on a sub-grid.
+  const clusterEntries = Array.from(clusters.entries()).sort((a, b) => b[1].length - a[1].length);
+  const columns = Math.max(1, Math.ceil(Math.sqrt(clusterEntries.length)));
+  const rows = Math.max(1, Math.ceil(clusterEntries.length / columns));
+  const cellW = options.width / columns;
+  const cellH = options.height / rows;
 
   clusterEntries.forEach(([_, clusterNodes], clusterIndex) => {
-    const angle = (clusterIndex / clusterEntries.length) * 2 * Math.PI;
-    const clusterCenterX = centerX + clusterRadius * Math.cos(angle);
-    const clusterCenterY = centerY + clusterRadius * Math.sin(angle);
-    const nodeRadius = Math.max(50, 200 / Math.sqrt(clusterNodes.length));
+    const col = clusterIndex % columns;
+    const row = Math.floor(clusterIndex / columns);
+    const cellX = col * cellW;
+    const cellY = row * cellH;
+
+    const innerColumns = Math.max(1, Math.ceil(Math.sqrt(clusterNodes.length)));
+    const innerRows = Math.max(1, Math.ceil(clusterNodes.length / innerColumns));
+    const gapX = Math.min(190, (cellW - 80) / innerColumns);
+    const gapY = Math.min(120, (cellH - 60) / innerRows);
+    const originX = cellX + cellW / 2 - ((innerColumns - 1) * gapX) / 2;
+    const originY = cellY + cellH / 2 - ((innerRows - 1) * gapY) / 2;
 
     clusterNodes.forEach((node, nodeIndex) => {
-      const nodeAngle = (nodeIndex / clusterNodes.length) * 2 * Math.PI;
       positions.set(node.id, {
-        x: clusterCenterX + nodeRadius * Math.cos(nodeAngle),
-        y: clusterCenterY + nodeRadius * Math.sin(nodeAngle),
+        x: originX + (nodeIndex % innerColumns) * gapX,
+        y: originY + Math.floor(nodeIndex / innerColumns) * gapY,
       });
     });
   });

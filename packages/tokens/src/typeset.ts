@@ -63,16 +63,16 @@ export const modularScale = {
   ratio: 1.2,
   base: 16,
   steps: {
-    '-3': { size: 9, lineHeight: 12, name: 'micro' },
-    '-2': { size: 11, lineHeight: 14, name: 'caption' },
-    '-1': { size: 13, lineHeight: 17, name: 'body-sm' },
-    '0': { size: 16, lineHeight: 24, name: 'body' },
-    '1': { size: 19, lineHeight: 24, name: 'title' },
-    '2': { size: 23, lineHeight: 28, name: 'heading' },
-    '3': { size: 28, lineHeight: 32, name: 'subheadline' },
-    '4': { size: 33, lineHeight: 38, name: 'display-sm' },
-    '5': { size: 40, lineHeight: 44, name: 'display' },
-    '6': { size: 48, lineHeight: 52, name: 'hero' },
+    '-3': { size: 11, lineHeight: 14, name: 'micro' },
+    '-2': { size: 12, lineHeight: 16, name: 'caption' },
+    '-1': { size: 14, lineHeight: 20, name: 'body-sm' },
+    '0': { size: 13, lineHeight: 19, name: 'body' },
+    '1': { size: 15, lineHeight: 21, name: 'title' },
+    '2': { size: 21, lineHeight: 27, name: 'heading' },
+    '3': { size: 24, lineHeight: 30, name: 'subheadline' },
+    '4': { size: 28, lineHeight: 34, name: 'display-sm' },
+    '5': { size: 34, lineHeight: 40, name: 'display' },
+    '6': { size: 44, lineHeight: 48, name: 'hero' },
   },
 } as const;
 
@@ -81,38 +81,40 @@ export const modularScale = {
 // ============================================================================
 
 export const typeScale = {
-  /** 9px / 12px — Micro labels, timestamps, badges */
-  micro: { size: 9, lineHeight: 12, weight: 500, tracking: 0.07 },
+  /** 11px / 14px — Micro labels, timestamps, badges. Tracked very slightly:
+     at this size a touch of letter-spacing is legibility, not decoration. */
+  micro: { size: 11, lineHeight: 14, weight: 500, tracking: 0.01 },
 
-  /** 11px / 14px — Captions, edge labels, metadata */
-  caption: { size: 11, lineHeight: 14, weight: 400, tracking: 0.06 },
+  /** 12px / 16px — Captions, metadata, secondary UI text */
+  caption: { size: 12, lineHeight: 16, weight: 400, tracking: 0 },
 
-  /** 12px / 17px — Body text (default) */
-  body: { size: 12, lineHeight: 17, weight: 400, tracking: 0 },
+  /** 13px / 19px — Body text (default). 12px was too small for a screen
+     read all day; 13/19 is the dense-dashboard floor. */
+  body: { size: 13, lineHeight: 19, weight: 400, tracking: 0 },
 
-  /** 13px / 18px — Body small, node labels, UI labels */
-  'body-sm': { size: 13, lineHeight: 18, weight: 400, tracking: 0 },
+  /** 14px / 20px — Body small, comfortable reading size */
+  'body-sm': { size: 14, lineHeight: 20, weight: 400, tracking: 0 },
 
-  /** 15px / 20px — Title, prominent labels */
-  title: { size: 15, lineHeight: 20, weight: 500, tracking: -0.005 },
+  /** 15px / 21px — Title, prominent labels */
+  title: { size: 15, lineHeight: 21, weight: 500, tracking: -0.005 },
 
-  /** 17px / 20px — Metric, stats, large numbers */
-  metric: { size: 17, lineHeight: 20, weight: 600, tracking: -0.01 },
+  /** 20px / 24px — Metric, stats, large numbers */
+  metric: { size: 20, lineHeight: 24, weight: 600, tracking: -0.02 },
 
-  /** 19px / 24px — Heading, section titles */
-  heading: { size: 19, lineHeight: 24, weight: 600, tracking: -0.015 },
+  /** 21px / 27px — Heading, section titles */
+  heading: { size: 21, lineHeight: 27, weight: 600, tracking: -0.02 },
 
-  /** 23px / 28px — Subheadline, card titles */
-  subheadline: { size: 23, lineHeight: 28, weight: 600, tracking: -0.02 },
+  /** 24px / 30px — Subheadline, card titles */
+  subheadline: { size: 24, lineHeight: 30, weight: 600, tracking: -0.02 },
 
-  /** 33px / 38px — Display small, page titles */
-  'display-sm': { size: 33, lineHeight: 38, weight: 700, tracking: -0.03 },
+  /** 28px / 34px — Display small, page titles */
+  'display-sm': { size: 28, lineHeight: 34, weight: 600, tracking: -0.025 },
 
-  /** 40px / 44px — Display, hero headlines */
-  display: { size: 40, lineHeight: 44, weight: 700, tracking: -0.035 },
+  /** 34px / 40px — Display. Product surfaces stop here; 40px+ is marketing. */
+  display: { size: 34, lineHeight: 40, weight: 600, tracking: -0.03 },
 
-  /** 48px / 52px — Hero, marketing headlines */
-  hero: { size: 48, lineHeight: 52, weight: 700, tracking: -0.04 },
+  /** 44px / 48px — Hero, marketing headlines */
+  hero: { size: 44, lineHeight: 48, weight: 600, tracking: -0.035 },
 } as const;
 
 // ============================================================================
@@ -128,7 +130,9 @@ export const tracking = {
   /** 14-20px body — default tracking */
   normal: 0,
 
-  /** 11-13px category labels — wide tracking, uppercase allowed */
+  /** 11-13px labels — only when the text is uppercase. Sentence-case
+     captions keep tracking 0; wide tracking on lowercase reads as broken
+     typesetting. */
   wide: 0.06,
   wider: 0.08,
   widest: 0.12,

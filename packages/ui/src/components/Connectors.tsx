@@ -43,13 +43,13 @@ export interface ConnectorsProps {
 const STATUS_STYLE: Record<DetectedTool['status'], { label: string; className: string }> = {
   connected: { label: 'Connected', className: 'border-emerald-500/25 bg-emerald-500/[0.08] text-pulse-ok' },
   detected: { label: 'Detected', className: 'border-sky-500/25 bg-sky-500/[0.08] text-pulse-primary' },
-  not_found: { label: 'Not found', className: 'border-pulse-hairline bg-white/[0.03] text-pulse-ink-3' },
+  not_found: { label: 'Not found', className: 'border-pulse-hairline bg-pulse-inset text-pulse-ink-3' },
 };
 
 const ACTION_STYLE: Record<ConnectorPlan['changes'][number]['action'], string> = {
   create: 'border-emerald-500/25 bg-emerald-500/[0.08] text-pulse-ok',
   update: 'border-amber-500/25 bg-amber-500/[0.08] text-pulse-warn',
-  unchanged: 'border-pulse-hairline bg-white/[0.03] text-pulse-ink-3',
+  unchanged: 'border-pulse-hairline bg-pulse-inset text-pulse-ink-3',
 };
 
 export default function Connectors({ data, staticMode, onReload }: ConnectorsProps) {
@@ -215,7 +215,7 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-content space-y-7 px-5 py-6">
         <header>
-          <p className="eyebrow">Workspace</p>
+          <p className="eyebrow">Integrations</p>
           <h1 className="mt-1.5 text-display font-semibold text-pulse-ink-1">Connectors &amp; projects</h1>
           <p className="mt-1.5 max-w-[68ch] text-body text-pulse-ink-2">
             Every change below is previewed as a diff first. PulseGraph backs up each file it touches,
@@ -245,7 +245,7 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
                 setNotice(null);
               }}
               aria-label="Dismiss message"
-              className="shrink-0 rounded-[4px] p-0.5 hover:bg-white/[0.06]"
+              className="shrink-0 rounded-[4px] p-0.5 hover:bg-pulse-inset"
             >
               <X size={12} aria-hidden="true" />
             </button>
@@ -280,7 +280,7 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
                 {data && data.project.techStack.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {data.project.techStack.map((tech) => (
-                      <span key={tech} className="chip border-pulse-hairline bg-white/[0.03] text-pulse-ink-3">
+                      <span key={tech} className="chip border-pulse-hairline bg-pulse-inset text-pulse-ink-3">
                         {tech}
                       </span>
                     ))}
@@ -320,7 +320,7 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
                         className={`flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left transition-colors duration-fast ease-craft ${
                           active
                             ? 'bg-pulse-accent-soft text-pulse-ink-1'
-                            : 'text-pulse-ink-2 hover:bg-white/[0.03]'
+                            : 'text-pulse-ink-2 hover:bg-pulse-inset'
                         }`}
                         title={project.rootPath}
                       >
@@ -423,11 +423,11 @@ export default function Connectors({ data, staticMode, onReload }: ConnectorsPro
                       </ul>
 
                       <div className="mt-2 flex flex-wrap gap-1">
-                        <span className="chip border-pulse-hairline bg-white/[0.03] text-pulse-ink-3">
+                        <span className="chip border-pulse-hairline bg-pulse-inset text-pulse-ink-3">
                           <FileCode2 size={10} aria-hidden="true" /> skill{' '}
                           {tool.skillExists ? 'present' : 'missing'}
                         </span>
-                        <span className="chip border-pulse-hairline bg-white/[0.03] text-pulse-ink-3">
+                        <span className="chip border-pulse-hairline bg-pulse-inset text-pulse-ink-3">
                           rules {tool.rulesInjected ? 'injected' : 'pending'}
                         </span>
                       </div>
@@ -580,7 +580,7 @@ function PlanModal({
             type="button"
             onClick={onCancel}
             aria-label="Close preview"
-            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-pulse-ink-3 transition-colors duration-fast hover:bg-white/[0.05] hover:text-pulse-ink-1"
+            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-pulse-ink-3 transition-colors duration-fast hover:bg-pulse-inset hover:text-pulse-ink-1"
           >
             <X size={14} aria-hidden="true" />
           </button>

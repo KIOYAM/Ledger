@@ -283,7 +283,7 @@ function ProjectCard({
           {project.techStack.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {project.techStack.slice(0, 6).map((tech) => (
-                <span key={tech} className="chip border-pulse-hairline bg-white/[0.03] text-pulse-ink-3">
+                <span key={tech} className="chip border-pulse-hairline bg-pulse-inset text-pulse-ink-3">
                   {tech}
                 </span>
               ))}
@@ -333,7 +333,7 @@ function ProjectCard({
                   <button
                     type="button"
                     onClick={() => onOpenNode(node.id)}
-                    className="flex w-full items-center gap-2 rounded-[6px] px-1.5 py-1 text-left transition-colors duration-fast ease-craft hover:bg-white/[0.03]"
+                    className="flex w-full items-center gap-2 rounded-[6px] px-1.5 py-1 text-left transition-colors duration-fast ease-craft hover:bg-pulse-inset"
                   >
                     <StatusGlyph status={node.status} />
                     <span className="min-w-0 flex-1 truncate text-caption text-pulse-ink-2">

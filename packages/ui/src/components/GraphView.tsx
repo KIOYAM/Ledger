@@ -66,50 +66,55 @@ const GraphEdge = memo(function GraphEdge({
   highlighted: boolean;
   dimmed: boolean;
 }) {
-  const source = nodes.get(edge.source);
-  const target = nodes.get(edge.target);
   const pathRef = useRef<SVGPathElement>(null);
   const isMounted = useRef(true);
+  const source = nodes.get(edge.source);
+  const target = nodes.get(edge.target);
 
-  if (!source?.position || !target?.position) return null;
+  // Every hook runs before any early return. Culling an edge when it leaves the
+  // viewport used to sit above useGSAP, so panning changed the hook count and
+  // React threw #310.
+  const geometry = useMemo(() => {
+    if (!source?.position || !target?.position) return null;
 
-  const sourceScreen = graphToScreen(source.position.x, source.position.y, viewport);
-  const targetScreen = graphToScreen(target.position.x, target.position.y, viewport);
+    const sourceScreen = graphToScreen(source.position.x, source.position.y, viewport);
+    const targetScreen = graphToScreen(target.position.x, target.position.y, viewport);
+    const dx = targetScreen.x - sourceScreen.x;
+    const dy = targetScreen.y - sourceScreen.y;
+    const distance = Math.max(1, Math.sqrt(dx * dx + dy * dy));
 
-  const dx = targetScreen.x - sourceScreen.x;
-  const dy = targetScreen.y - sourceScreen.y;
-  const distance = Math.sqrt(dx * dx + dy * dy);
+    const margin = 100 / viewport.zoom;
+    const onScreen =
+      Math.max(sourceScreen.x, targetScreen.x) >= -margin &&
+      Math.min(sourceScreen.x, targetScreen.x) <= viewport.width + margin &&
+      Math.max(sourceScreen.y, targetScreen.y) >= -margin &&
+      Math.min(sourceScreen.y, targetScreen.y) <= viewport.height + margin;
 
-  const margin = 100 / viewport.zoom;
-  if (
-    Math.max(sourceScreen.x, targetScreen.x) < -margin ||
-    Math.min(sourceScreen.x, targetScreen.x) > viewport.width + margin ||
-    Math.max(sourceScreen.y, targetScreen.y) < -margin ||
-    Math.min(sourceScreen.y, targetScreen.y) > viewport.height + margin
-  ) {
-    return null;
-  }
+    const midX = (sourceScreen.x + targetScreen.x) / 2;
+    const midY = (sourceScreen.y + targetScreen.y) / 2;
+    const perpX = (-dy / distance) * 30;
+    const perpY = (dx / distance) * 30;
 
-  const midX = (sourceScreen.x + targetScreen.x) / 2;
-  const midY = (sourceScreen.y + targetScreen.y) / 2;
-  const perpX = -dy / distance * 30;
-  const perpY = dx / distance * 30;
-  
-  const sourceStyle = getNodeStyle(source);
-  const targetStyle = getNodeStyle(target);
-  const sourceRadius = sourceStyle.radius * viewport.zoom;
-  const targetRadius = targetStyle.radius * viewport.zoom;
-  
-  const startX = sourceScreen.x + (dx / distance) * sourceRadius;
-  const startY = sourceScreen.y + (dy / distance) * sourceRadius;
-  const endX = targetScreen.x - (dx / distance) * targetRadius;
-  const endY = targetScreen.y - (dy / distance) * targetRadius;
+    const sourceStyle = getNodeStyle(source);
+    const targetStyle = getNodeStyle(target);
+    const startX = sourceScreen.x + (dx / distance) * sourceStyle.radius * viewport.zoom;
+    const startY = sourceScreen.y + (dy / distance) * sourceStyle.radius * viewport.zoom;
+    const endX = targetScreen.x - (dx / distance) * targetStyle.radius * viewport.zoom;
+    const endY = targetScreen.y - (dy / distance) * targetStyle.radius * viewport.zoom;
 
-  const style = getEdgeStyle(edge, highlighted ? 'highlighted' : dimmed ? 'dimmed' : 'default');
+    const pathData =
+      distance > 200
+        ? `M ${startX} ${startY} Q ${midX + perpX} ${midY + perpY} ${endX} ${endY}`
+        : `M ${startX} ${startY} L ${endX} ${endY}`;
 
-  const pathData = distance > 200 
-    ? `M ${startX} ${startY} Q ${midX + perpX} ${midY + perpY} ${endX} ${endY}`
-    : `M ${startX} ${startY} L ${endX} ${endY}`;
+    return {
+      pathData,
+      onScreen,
+      style: getEdgeStyle(edge, highlighted ? 'highlighted' : dimmed ? 'dimmed' : 'default'),
+    };
+  }, [source, target, viewport, edge, highlighted, dimmed]);
+
+  const pathData = geometry?.pathData ?? '';
 
   // GSAP entrance animation
   useGSAP(() => {
@@ -130,6 +135,10 @@ const GraphEdge = memo(function GraphEdge({
     isMounted.current = true;
     return () => { isMounted.current = false; };
   }, []);
+
+  if (!geometry || !geometry.onScreen) return null;
+
+  const { style } = geometry;
 
   return (
     <path
@@ -152,6 +161,14 @@ const GraphEdge = memo(function GraphEdge({
   );
 });
 
+/**
+ * Nodes keep a readable screen size while zoomed out, but the compensation is
+ * capped: at 0.3× the uncapped factor inflates every disc into its neighbour.
+ */
+function NODE_SCALE_CAP(zoom: number): number {
+  return Math.min(1.5, Math.max(0.8, 1 / zoom));
+}
+
 /** Node component with GSAP animations */
 const GraphNode = memo(function GraphNode({
   node,
@@ -172,21 +189,25 @@ const GraphNode = memo(function GraphNode({
   onHover: () => void;
   onMouseDown: (e: React.MouseEvent<SVGGElement>) => void;
 }) {
-  if (!node.position) return null;
+  // Hooks must run in the same order every render: the culling decision and a
+  // missing position cannot sit above useGSAP, or panning across the graph
+  // changes the hook count and React throws #310.
   const nodeRef = useRef<SVGGElement>(null);
   const isMounted = useRef(true);
 
-  const screenPos = graphToScreen(node.position.x, node.position.y, viewport);
+  const screenPos = node.position
+    ? graphToScreen(node.position.x, node.position.y, viewport)
+    : { x: 0, y: 0 };
   const state = selected ? 'selected' : hovered ? 'hover' : dimmed ? 'dimmed' : 'default';
   const style = getNodeStyle(node, state);
 
   const margin = 50 / viewport.zoom;
-  if (
-    screenPos.x < -margin || screenPos.x > viewport.width + margin ||
-    screenPos.y < -margin || screenPos.y > viewport.height + margin
-  ) {
-    return null;
-  }
+  const onScreen =
+    Boolean(node.position) &&
+    screenPos.x >= -margin &&
+    screenPos.x <= viewport.width + margin &&
+    screenPos.y >= -margin &&
+    screenPos.y <= viewport.height + margin;
 
   // GSAP hover/selection animations
   useGSAP(() => {
@@ -223,6 +244,8 @@ const GraphNode = memo(function GraphNode({
     return () => { isMounted.current = false; };
   }, []);
 
+  if (!onScreen) return null;
+
   return (
     <g
       ref={nodeRef}
@@ -230,7 +253,7 @@ const GraphNode = memo(function GraphNode({
       onMouseEnter={onHover}
       onMouseDown={onMouseDown}
       style={{ cursor: 'pointer' }}
-      transform={`translate(${screenPos.x}, ${screenPos.y}) scale(${1 / viewport.zoom})`}
+      transform={`translate(${screenPos.x}, ${screenPos.y}) scale(${NODE_SCALE_CAP(viewport.zoom)})`}
       data-node-id={node.id}
       data-node-type={node.type}
     >
@@ -242,24 +265,28 @@ const GraphNode = memo(function GraphNode({
         strokeWidth={style.strokeWidth}
         style={{
           transition: 'r 0.15s ease, fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease',
-          filter: selected ? 'drop-shadow(0 0 8px currentColor)' : 'none',
         }}
       />
       <text
         x={0}
-        y={style.radius + 14}
+        y={style.radius + 16}
         textAnchor="middle"
         fontSize={style.fontSize}
         fontWeight={style.fontWeight as any}
         fill="var(--pg-graph-ink-1)"
+        stroke="var(--pg-canvas)"
+        strokeWidth={3}
+        strokeLinejoin="round"
         style={{
           pointerEvents: 'none',
           userSelect: 'none',
           fontFamily: 'var(--pg-font-sans)',
-          maxWidth: 120,
+          // A canvas-coloured halo keeps the label readable where edges and
+          // neighbouring labels pass underneath it.
+          paintOrder: 'stroke',
         }}
       >
-        {node.label.length > 20 ? node.label.slice(0, 18) + '…' : node.label}
+        {node.label.length > 26 ? node.label.slice(0, 24) + '…' : node.label}
       </text>
       {selected && (
         <circle
@@ -322,7 +349,7 @@ const Minimap = memo(function Minimap({
   };
 
   return (
-    <div className="panel" style={{ position: 'relative', width: size, height: size }}>
+    <div className="panel overflow-hidden" style={{ position: 'relative', width: size, height: size, boxShadow: 'var(--pg-elevate)' }}>
       <svg width={size} height={size} onClick={handleClick} style={{ pointerEvents: 'auto' }}>
         <rect x={0} y={0} width={size} height={size} fill="var(--pg-graph-minimap-bg)" rx={8} />
         <g transform={`translate(${offsetX}, ${offsetY}) scale(${scale})`}>
@@ -513,14 +540,8 @@ export const GraphView = memo(function GraphView({
 
   return (
     <div 
-      className="panel" 
-      style={{ 
-        position: 'relative', 
-        width: '100%', 
-        height: '100%',
-        overflow: 'hidden',
-        touchAction: 'none',
-      }}
+      className="relative h-full w-full overflow-hidden"
+      style={{ touchAction: 'none', background: 'var(--pg-canvas)' }}
       tabIndex={0}
       onKeyDown={handleKeyDown}
       role="application"
@@ -605,7 +626,7 @@ export const GraphView = memo(function GraphView({
         </g>
       </svg>
       
-      <div style={{ position: 'absolute', bottom: 16, right: 16, zIndex: 10 }}>
+      <div style={{ position: 'absolute', bottom: 12, left: 12, zIndex: 10 }}>
         <Minimap
           graph={graph}
           viewport={viewport}
@@ -638,12 +659,12 @@ export const GraphView = memo(function GraphView({
         />
       </div>
       
-      <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <button
-          className="panel-inset"
+          className="btn-icon"
           onClick={() => onViewportChange({ ...viewport, zoom: Math.min(viewport.zoom * 1.2, 5) })}
           aria-label="Zoom in"
-          style={{ padding: 8, lineHeight: 1 }}
+          title="Zoom in"
         >
           <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <circle cx={11} cy={11} r={8} />
@@ -653,10 +674,10 @@ export const GraphView = memo(function GraphView({
           </svg>
         </button>
         <button
-          className="panel-inset"
+          className="btn-icon"
           onClick={() => onViewportChange({ ...viewport, zoom: Math.max(viewport.zoom / 1.2, 0.1) })}
           aria-label="Zoom out"
-          style={{ padding: 8, lineHeight: 1 }}
+          title="Zoom out"
         >
           <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <circle cx={11} cy={11} r={8} />
@@ -665,10 +686,10 @@ export const GraphView = memo(function GraphView({
           </svg>
         </button>
         <button
-          className="panel-inset"
+          className="btn-icon"
           onClick={() => onViewportChange(fitToViewport(nodesArray, viewport))}
           aria-label="Fit to view"
-          style={{ padding: 8, lineHeight: 1 }}
+          title="Fit to view (double-click the canvas)"
         >
           <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <rect x={3} y={3} width={18} height={18} rx={2} ry={2} />
@@ -676,8 +697,8 @@ export const GraphView = memo(function GraphView({
         </button>
       </div>
       
-      <div style={{ position: 'absolute', bottom: 16, left: 16, zIndex: 10 }}>
-        <span className="panel-inset mono" style={{ padding: '4px 8px' }}>
+      <div style={{ position: 'absolute', bottom: 12, right: 12, zIndex: 10 }}>
+        <span className="panel-inset mono px-2 py-1 text-pulse-ink-2">
           {nodesArray.length} nodes · {edgesArray.length} edges
         </span>
       </div>

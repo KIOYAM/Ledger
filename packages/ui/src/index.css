@@ -1,3 +1,8 @@
+/* Graph-specific tokens — Knowledge Node Engine. @import must precede every
+   other statement or PostCSS drops it, taking the --pg-graph-* variables
+   with it. */
+@import '../../tokens/src/graph-tokens.css';
+
 /* Self-hosted so the dashboard renders its own type offline. */
 @font-face {
   font-family: 'Instrument Sans';
@@ -51,13 +56,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Graph-specific tokens — Knowledge Node Engine */
-@import '../../tokens/src/graph-tokens.css';
-
 /* Surface variants. Only neutrals change: category and status hues encode
    data, so they must mean the same thing in every theme. */
 :root {
   --pg-scrim: rgba(4, 7, 13, 0.78);
+  --pg-elevate: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 28px -24px rgba(15, 23, 42, 0.45);
+  --pg-elevate-high: 0 2px 4px rgba(15, 23, 42, 0.06), 0 28px 56px -30px rgba(15, 23, 42, 0.45);
 }
 
 html[data-surface='daylight'],
@@ -67,21 +71,22 @@ html[data-surface='sand'] {
      `:root` default block further down the file. */
   --pg-ink-1: #101a28;
   --pg-ink-2: #414f66;
-  --pg-ink-3: #64748b;
+  --pg-ink-3: #5b6b83;
   --pg-ok: #0b7355;
   --pg-warn: #8a4b06;
   --pg-danger: #b3261e;
   --pg-attention: #a8410a;
   --pg-scrim: rgba(15, 23, 42, 0.36);
+  --pg-elevate: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 28px -24px rgba(15, 23, 42, 0.4);
 }
 
 [data-surface='daylight'] {
-  --pg-canvas: #eef1f5;
+  --pg-canvas: #eef2f7;
   --pg-panel: #ffffff;
   --pg-panel-raised: #f8fafc;
-  --pg-inset: #f1f4f8;
-  --pg-hairline: #dce2ea;
-  --pg-hairline-strong: #bcc7d6;
+  --pg-inset: #f1f4f9;
+  --pg-hairline: #dde4ed;
+  --pg-hairline-strong: #c3cddc;
 }
 
 [data-surface='sand'] {
@@ -150,6 +155,32 @@ html[data-surface='sand'] {
   --pg-accent-soft: rgba(251, 191, 36, 0.14);
 }
 
+/* Daylight/sand need a darker accent for text and fills: #38bdf8 on white is
+   a 2.0 contrast ratio. The accent keeps its hue, not its lightness. */
+html[data-surface='daylight'][data-accent='sky'],
+html[data-surface='sand'][data-accent='sky'] {
+  --pg-accent: #0284c7;
+  --pg-accent-soft: rgba(2, 132, 199, 0.1);
+}
+
+html[data-surface='daylight'][data-accent='violet'],
+html[data-surface='sand'][data-accent='violet'] {
+  --pg-accent: #6d4aef;
+  --pg-accent-soft: rgba(109, 74, 239, 0.1);
+}
+
+html[data-surface='daylight'][data-accent='emerald'],
+html[data-surface='sand'][data-accent='emerald'] {
+  --pg-accent: #047857;
+  --pg-accent-soft: rgba(4, 120, 87, 0.1);
+}
+
+html[data-surface='daylight'][data-accent='amber'],
+html[data-surface='sand'][data-accent='amber'] {
+  --pg-accent: #a16207;
+  --pg-accent-soft: rgba(161, 98, 7, 0.1);
+}
+
 :root {
   --pg-ink-1: #e9eef7;
   --pg-ink-2: #a8b6c9;
@@ -188,6 +219,8 @@ html[data-surface='sand'] {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: 'ss01' 1, 'cv01' 1;
+    background: var(--pg-canvas);
+    color: var(--pg-ink-1);
   }
 
   ::selection {
@@ -195,7 +228,8 @@ html[data-surface='sand'] {
     color: var(--pg-ink-1);
   }
 
-  /* Scrollbars belong to the surface, not the OS. */
+  /* Scrollbars belong to the surface, not the OS — one definition, tokenised,
+     so light themes do not get a dark thumb. */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--pg-hairline-strong) transparent;
@@ -223,48 +257,19 @@ html[data-surface='sand'] {
   h2,
   h3 {
     letter-spacing: -0.012em;
-  }
-
-  h1,
-  h2,
-  h3 {
     text-wrap: balance;
   }
 
-  /* Flat canvas: a themed surface cannot sit under two fixed colour washes. */
-  body {
-    background: var(--pg-canvas);
-    color: var(--pg-ink-1);
-  }
-
-  ::selection {
-    background: rgba(56, 189, 248, 0.28);
-  }
-
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #1e2a3f transparent;
-  }
-
-  *::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background: #1e2a3f;
-    border-radius: 999px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: #2b3b55;
+  p {
+    text-wrap: pretty;
   }
 }
 
 @layer components {
   /* Solid surfaces only: blur behind a dense graph destroys legibility. */
   .panel {
-    @apply rounded-[10px] border border-pulse-hairline bg-pulse-panel;
+    @apply rounded-[12px] border border-pulse-hairline bg-pulse-panel;
+    box-shadow: var(--pg-elevate);
   }
 
   .panel-inset {
@@ -281,7 +286,31 @@ html[data-surface='sand'] {
 
   /* Section label: sentence case, untracked, one step below body text. */
   .eyebrow {
-    @apply text-caption font-medium text-pulse-ink-3;
+    @apply text-micro font-semibold text-pulse-ink-3;
+  }
+
+  /* One button language: 8px radius, 30px tall, border by default. Colour only
+     on the primary action so a view has a single focal control. */
+  .btn {
+    @apply inline-flex h-[30px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-pulse-hairline bg-pulse-panel px-2.5 text-micro font-medium text-pulse-ink-1 transition-colors duration-fast ease-craft hover:border-pulse-hairline-strong hover:bg-pulse-panel-raised disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] border border-pulse-hairline bg-pulse-panel text-pulse-ink-3 transition-colors duration-fast ease-craft hover:border-pulse-hairline-strong hover:text-pulse-ink-1 disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-[30px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] px-3 text-micro font-semibold transition-opacity duration-fast ease-craft hover:opacity-90 disabled:pointer-events-none disabled:opacity-40;
+    background: var(--pg-accent);
+    color: var(--pg-panel);
+  }
+
+  .btn-quiet {
+    @apply inline-flex h-[30px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] px-2 text-micro font-medium text-pulse-ink-3 transition-colors duration-fast ease-craft hover:text-pulse-ink-1;
+  }
+
+  .field {
+    @apply rounded-[8px] border border-pulse-hairline bg-pulse-inset text-caption text-pulse-ink-1 placeholder:text-pulse-ink-3 transition-colors duration-fast focus:border-pulse-primary;
   }
 }
 
@@ -318,27 +347,53 @@ html[data-surface='sand'] {
   stroke-linecap: round;
 }
 
+/* Controls inherit the surface. The default library skin is a dark slab that
+   punches a hole in every light theme. */
 .react-flow__controls {
-  border-radius: 10px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+  box-shadow: var(--pg-elevate);
 }
 
 .react-flow__controls-button {
-  background: #0e1626;
-  border-bottom: 1px solid #1e2a3f;
-  color: #94a3b8;
+  width: 26px;
+  height: 26px;
+  border-bottom: 1px solid var(--pg-hairline);
+  background: var(--pg-panel);
+  color: var(--pg-ink-2);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
 }
 
 .react-flow__controls-button:hover {
-  background: #121c2e;
-  color: #e2e8f0;
+  background: var(--pg-panel-raised);
+  color: var(--pg-ink-1);
+}
+
+.react-flow__controls-button svg {
+  max-width: 12px;
+  max-height: 12px;
+  fill: currentColor;
 }
 
 .react-flow__minimap {
   background: var(--pg-panel);
   border: 1px solid var(--pg-hairline);
-  border-radius: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--pg-elevate);
+}
+
+.react-flow__minimap-mask {
+  stroke: var(--pg-hairline-strong);
+  stroke-width: 1;
+}
+
+.react-flow__minimap-node {
+  stroke: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

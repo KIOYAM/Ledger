@@ -9,7 +9,7 @@ import {
   type Node as FlowNode,
   type NodeTypes,
 } from '@xyflow/react';
-import { ArrowDownUp, ArrowRightLeft, Network, MousePointerClick } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, MousePointerClick, Network } from 'lucide-react';
 import type { GraphEdge, TaskNode, TaskStatus } from '../types';
 import { layoutGraph, type LayoutDirection } from '../lib/layout';
 import { CATEGORY_META, MIXED_META, RELATION_META, STATUS_META } from '../lib/meta';
@@ -17,8 +17,7 @@ import TaskNodeCard, { StatusGlyph, type TaskNodeData } from './TaskNodeCard';
 
 const nodeTypes: NodeTypes = { task: TaskNodeCard };
 
-const PANEL =
-  'rounded-[10px] border border-pulse-hairline bg-pulse-panel shadow-[0_18px_40px_-26px_rgba(0,0,0,0.95)]';
+const PANEL = 'rounded-[10px] border border-pulse-hairline bg-pulse-panel shadow-[var(--pg-elevate)]';
 
 const CATEGORY_LEGEND: Array<{ label: string; color: string }> = [
   { label: 'Bug fix', color: CATEGORY_META.bugfix.color },
@@ -84,7 +83,7 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
           label: suggested ? 'next' : undefined,
           labelStyle: {
             fill: 'var(--pg-ink-3)',
-            fontSize: 9.5,
+            fontSize: 10,
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
           },
           labelBgStyle: { fill: 'var(--pg-canvas)', fillOpacity: 1 },
@@ -104,8 +103,11 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         nodeTypes={nodeTypes}
         onNodeClick={handleNodeClick}
         fitView
-        fitViewOptions={{ padding: 0.14, maxZoom: 1.05, minZoom: 0.45 }}
-        minZoom={0.15}
+        // 21-node chains are wider than any viewport. Fitting all of them
+        // shrinks labels to 7px, which is not information. Floor the fit at a
+        // readable card size and let the minimap carry the overview.
+        fitViewOptions={{ padding: 0.1, maxZoom: 1, minZoom: 0.78 }}
+        minZoom={0.12}
         maxZoom={1.6}
         proOptions={{ hideAttribution: true }}
         nodesDraggable={false}
@@ -119,8 +121,8 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
           pannable
           zoomable
           position="bottom-left"
-          className="hidden lg:block"
-          maskColor="rgba(8, 13, 23, 0.82)"
+          className="!hidden !h-[104px] !w-[168px] lg:!block"
+          maskColor="rgba(15, 23, 42, 0.1)"
           nodeColor={(node) => {
             const data = node.data as unknown as { node?: TaskNode };
             const status = data?.node?.status ?? 'pending';
@@ -131,13 +133,13 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         <div
-          className={`pointer-events-auto flex items-center gap-2 px-2.5 py-1.5 text-caption text-pulse-ink-2 ${PANEL}`}
+          className={`pointer-events-auto flex items-center gap-2 px-2.5 py-1.5 text-caption text-pulse-ink-3 ${PANEL}`}
         >
           <Network size={12} className="text-pulse-primary" aria-hidden="true" />
-          <span className="font-medium text-pulse-ink-1">{nodes.length}</span>
+          <span className="font-mono font-medium tabular-nums text-pulse-ink-1">{nodes.length}</span>
           <span>node{nodes.length === 1 ? '' : 's'}</span>
           <span className="h-3 w-px bg-pulse-hairline" aria-hidden="true" />
-          <span className="font-medium text-pulse-ink-1">{edges.length}</span>
+          <span className="font-mono font-medium tabular-nums text-pulse-ink-1">{edges.length}</span>
           <span>link{edges.length === 1 ? '' : 's'}</span>
         </div>
 
@@ -175,41 +177,33 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
         </div>
       </div>
 
-      {/* Right padding keeps the panel clear of the bottom-right zoom controls. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center pl-3 pr-12 md:pr-3">
-        <div className={`pointer-events-auto w-full max-w-[560px] px-3 py-2 ${PANEL}`}>
-          <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 md:flex">
-            <LegendLabel>Category</LegendLabel>
-            {CATEGORY_LEGEND.map((item) => (
-              <span key={item.label} className="inline-flex items-center gap-1.5 text-caption text-pulse-ink-2">
-                <span
-                  className="h-[7px] w-[7px] rounded-[1px]"
-                  style={{ background: item.color }}
-                  aria-hidden="true"
-                />
-                {item.label}
-              </span>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-pulse-hairline pt-1.5 md:mt-1.5">
-            <LegendLabel>Status</LegendLabel>
-            {STATUS_LEGEND.map((status) => (
-              <span key={status} className="inline-flex items-center gap-1.5 text-caption text-pulse-ink-2">
-                <StatusGlyph status={status} />
-                {STATUS_META[status].label}
-              </span>
-            ))}
-            <span className="ml-auto hidden items-center gap-1 text-micro text-pulse-ink-3 lg:inline-flex">
-              <MousePointerClick size={10} aria-hidden="true" />
-              Click a node for its proof
+      {/* Legend sits above the minimap column and keeps one row: two rows of
+          tiny swatches competed with the graph for the bottom of the screen. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 hidden justify-center pl-3 pr-12 md:flex md:pl-[196px]">
+        <div className={`pointer-events-auto flex max-w-[900px] flex-wrap items-center gap-x-2.5 gap-y-1 px-3 py-1.5 ${PANEL}`}>
+          {CATEGORY_LEGEND.map((item) => (
+            <span key={item.label} className="inline-flex items-center gap-1.5 text-micro text-pulse-ink-2">
+              <span
+                className="h-[7px] w-[7px] rounded-[1px]"
+                style={{ background: item.color }}
+                aria-hidden="true"
+              />
+              {item.label}
             </span>
-          </div>
+          ))}
+          <span className="h-3 w-px bg-pulse-hairline" aria-hidden="true" />
+          {STATUS_LEGEND.map((status) => (
+            <span key={status} className="inline-flex items-center gap-1.5 text-micro text-pulse-ink-2">
+              <StatusGlyph status={status} />
+              {STATUS_META[status].label}
+            </span>
+          ))}
+          <span className="hidden items-center gap-1 text-micro text-pulse-ink-3 xl:inline-flex">
+            <MousePointerClick size={10} aria-hidden="true" />
+            Click a node for its proof
+          </span>
         </div>
       </div>
     </div>
   );
-}
-
-function LegendLabel({ children }: { children: React.ReactNode }) {
-  return <span className="text-micro font-semibold text-pulse-ink-3">{children}</span>;
 }

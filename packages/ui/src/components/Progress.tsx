@@ -27,7 +27,7 @@ export function ProgressBar({
           ? `${progress.done} of ${progress.total} milestones done`
           : `Stage estimate: ${progress.percent}%`
       }
-      className={`w-full overflow-hidden rounded-full bg-white/[0.06] ${className}`}
+      className={`w-full overflow-hidden rounded-full bg-pulse-inset ${className}`}
       style={{ height }}
     >
       <span

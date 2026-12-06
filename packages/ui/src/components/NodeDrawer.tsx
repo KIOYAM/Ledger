@@ -173,7 +173,7 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
               ref={closeRef}
               type="button"
               onClick={onClose}
-              className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-pulse-ink-3 transition-colors duration-fast ease-craft hover:bg-white/[0.05] hover:text-pulse-ink-1"
+              className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-pulse-ink-3 transition-colors duration-fast ease-craft hover:bg-pulse-inset hover:text-pulse-ink-1"
               aria-label="Close details"
             >
               <X size={15} aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function NodeDrawer({ node, nodes, edges, onClose, onSelect }: No
             {node.impactAreas.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 {node.impactAreas.map((area) => (
-                  <span key={area} className="chip border-cyan-500/25 bg-cyan-500/[0.08] text-cyan-300">
+                  <span key={area} className="chip border-pulse-hairline bg-pulse-inset font-mono text-pulse-ink-2">
                     {area}
                   </span>
                 ))}

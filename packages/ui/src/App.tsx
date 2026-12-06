@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { AlertTriangle, Boxes, LayoutGrid, ListTree, Network, PlugZap, GitGraph } from 'lucide-react';
 import Header from './components/Header';
 import NeuralFlow from './components/NeuralFlow';
@@ -14,7 +14,7 @@ import { useGraphData } from './lib/useGraphData';
 import { apiPost } from './lib/api';
 import type { KnowledgeGraph, KnowledgeNode, KnowledgeEdge, GraphFilterState, Viewport } from './types';
 import { DEFAULT_FILTER_STATE } from './lib/graph-utils';
-import { layoutForce, layoutHierarchical, layoutCluster } from './lib/graph-utils';
+import { fitToViewport, layoutForce, layoutHierarchical, layoutCluster } from './lib/graph-utils';
 
 type TabId = 'flow' | 'kanban' | 'timeline' | 'connectors' | 'workspace' | 'graph';
 
@@ -43,6 +43,38 @@ export default function App() {
   const [graphHighlightedEdges, setGraphHighlightedEdges] = useState<Set<string>>(new Set());
   const [graphLayout, setGraphLayout] = useState<'force' | 'hierarchical' | 'circular' | 'cluster'>('cluster');
   const [graphData, setGraphData] = useState<KnowledgeGraph | null>(null);
+  const graphHostRef = useRef<HTMLDivElement | null>(null);
+
+  // The canvas has to know its real size. Layout coordinates are absolute, so
+  // the 800×600 default viewport pushed every cluster node off-screen.
+  useEffect(() => {
+    const element = graphHostRef.current;
+    if (tab !== 'graph' || !element) return;
+    const measure = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      setGraphViewport((current) =>
+        current.width === rect.width && current.height === rect.height
+          ? current
+          : { ...current, width: rect.width, height: rect.height }
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [tab]);
+
+  // Fit the nodes whenever the canvas was measured or the layout changed.
+  // Cluster and force layouts place nodes at negative coordinates, so a
+  // viewport anchored at 0,0 always clipped the left and top of the graph.
+  useEffect(() => {
+    if (tab !== 'graph' || !graphData) return;
+    setGraphViewport((current) => {
+      if (current.width < 100 || current.height < 100) return current;
+      return fitToViewport(Array.from(graphData.nodes.values()), current, 72);
+    });
+  }, [tab, graphData, graphLayout, graphViewport.width, graphViewport.height]);
   
   // Create graph data from PulseGraph data - runs whenever data or layout changes
   const createGraphData = useCallback(() => {
@@ -83,11 +115,13 @@ export default function App() {
       });
     });
     
-    // Apply layout to position nodes
+    // Apply layout to position nodes. Bounds come from the real canvas: a
+    // hardcoded 1200×800 placed clusters outside a smaller viewport, and the
+    // fit that followed shrank every label to nothing.
     const nodesArray = Array.from(nodes.values());
     const edgesArray = Array.from(edges.values());
-    const viewportWidth = 1200;
-    const viewportHeight = 800;
+    const viewportWidth = Math.max(640, graphViewport.width);
+    const viewportHeight = Math.max(480, graphViewport.height);
     
     let positions: Map<string, { x: number; y: number }>;
     
@@ -127,7 +161,7 @@ export default function App() {
         version: data.version ?? 1,
       },
     };
-  }, [data, graphLayout]);
+  }, [data, graphLayout, graphViewport.width, graphViewport.height]);
   
   // Create/update graph data whenever data or layout changes
   useEffect(() => {
@@ -185,11 +219,13 @@ export default function App() {
   const isEmpty = data.nodes.length === 0;
   const open = data.counts.pending + data.counts.inProgress;
 
-  const countFor = (id: TabId): number => {
+  // Only tabs that carry a countable collection show a number; a constant
+  // "0" next to Timeline reads as an error, not information.
+  const countFor = (id: TabId): number | null => {
     if (id === 'flow') return data.nodes.length;
     if (id === 'graph') return graphData?.metadata.nodeCount ?? 0;
     if (id === 'kanban') return open;
-    return 0;
+    return null;
   };
 
   return (
@@ -205,7 +241,7 @@ export default function App() {
       <nav
         role="tablist"
         aria-label="Dashboard views"
-        className="flex shrink-0 items-stretch gap-0.5 overflow-x-auto border-b border-pulse-hairline bg-pulse-canvas px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex shrink-0 items-stretch gap-1 overflow-x-auto border-b border-pulse-hairline bg-pulse-canvas px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {TABS.filter((entry) => entry.id !== 'workspace' || !staticMode).map(({ id, label, short, icon: Icon }) => {
           const active = tab === id;
@@ -219,25 +255,25 @@ export default function App() {
               aria-selected={active}
               aria-controls="dashboard-panel"
               onClick={() => setTab(id)}
-              className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-caption font-medium transition-colors duration-fast ease-craft ${
-                active ? 'text-pulse-ink-1' : 'text-pulse-ink-3 hover:text-pulse-ink-1'
+              className={`relative -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-caption font-medium transition-colors duration-fast ease-craft ${
+                active
+                  ? 'border-pulse-primary text-pulse-ink-1'
+                  : 'border-transparent text-pulse-ink-3 hover:border-pulse-hairline-strong hover:text-pulse-ink-1'
               }`}
             >
-              <Icon
-                size={13}
-                aria-hidden="true"
-                className={active ? 'text-pulse-primary' : 'text-pulse-ink-3'}
-              />
+              <Icon size={14} aria-hidden="true" className={active ? 'text-pulse-primary' : ''} />
               <span className="sm:hidden">{short}</span>
               <span className="hidden sm:inline">{label}</span>
-              {count !== undefined && (
-                <span className="font-mono text-micro tabular-nums text-pulse-ink-3">{count}</span>
-              )}
-              {active && (
+              {count !== null && (
                 <span
-                  aria-hidden="true"
-                  className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-pulse-primary"
-                />
+                  className={`rounded-[4px] px-1 py-px font-mono text-micro tabular-nums ${
+                    active
+                      ? 'bg-pulse-accent-soft text-pulse-primary'
+                      : 'bg-pulse-inset text-pulse-ink-3'
+                  }`}
+                >
+                  {count}
+                </span>
               )}
             </button>
           );
@@ -268,7 +304,7 @@ export default function App() {
         ) : tab === 'flow' ? (
           <NeuralFlow nodes={data.nodes} edges={data.edges} selectedId={selectedId} onSelect={openNode} />
         ) : tab === 'graph' ? (
-          <div className="h-full w-full">
+          <div className="h-full w-full" ref={graphHostRef}>
             {graphData && (
               <GraphView
                 graph={graphData}
@@ -279,7 +315,20 @@ export default function App() {
                 highlightedEdgeIds={graphHighlightedEdges}
                 onViewportChange={setGraphViewport}
                 onNodeClick={(node) => { setGraphSelectedNode(node?.id ?? null); setGraphHoveredNode(node?.id ?? null); }}
-                onNodeHover={(node) => setGraphHoveredNode(node?.id ?? null)}
+                onNodeHover={(node) => {
+                  setGraphHoveredNode(node?.id ?? null);
+                  if (!graphData || !node) {
+                    setGraphHighlightedEdges(new Set());
+                    return;
+                  }
+                  // Hovering a node lights the edges that actually touch it, so
+                  // the eye follows one relationship instead of all of them.
+                  const touching = new Set<string>();
+                  graphData.edges.forEach((edge) => {
+                    if (edge.source === node.id || edge.target === node.id) touching.add(edge.id);
+                  });
+                  setGraphHighlightedEdges(touching);
+                }}
                 onNodeSelect={setGraphSelectedNode}
                 onBackgroundClick={() => { setGraphSelectedNode(null); setGraphHoveredNode(null); }}
                 layout={graphLayout}
