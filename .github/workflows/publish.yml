@@ -1,0 +1,61 @@
+name: Publish
+
+# Publishing is a tag action: bump the version, commit, then push a matching tag.
+#   npm version patch && git push --follow-tags
+# Requires a repository secret NPM_TOKEN (an npm "Automation" token) — until it
+# exists the job fails at the publish step, before anything is uploaded.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: build · test · pack · publish
+    runs-on: ubuntu-latest
+    steps:
+      # Same branch-clone as CI: actions/checkout cannot fetch this repository's
+      # pushed SHA from an empty runner.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci --ignore-scripts
+
+      - name: Build, typecheck, test and assemble dist-package/
+        run: npm run package
+
+      - name: Refuse to publish when the tag and the manifest disagree
+        run: |
+          node -e "
+            const version = require('./dist-package/package.json').version;
+            const tag = process.env.GITHUB_REF_NAME;
+            if (tag !== 'v' + version) {
+              console.error('Tag ' + tag + ' does not match version ' + version);
+              process.exit(1);
+            }
+            console.log('Publishing ' + version + ' from ' + tag);
+          "
+
+      - name: Publish with provenance
+        run: npm publish ./dist-package --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Confirm what the registry now serves
+        run: npm view pulsegraph@$(node -p "require('./dist-package/package.json').version") version dist.tarball

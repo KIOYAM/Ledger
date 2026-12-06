@@ -38,6 +38,9 @@
     "packages/cli/dist/index.js",
     "packages/ui/dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "npm run build:tokens && npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui && npm run build:bundle",
     "build:tokens": "npm run build -w @pulsegraph/tokens",
