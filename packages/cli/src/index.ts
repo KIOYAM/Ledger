@@ -54,9 +54,14 @@ export async function main(argv: readonly string[] = process.argv.slice(2)): Pro
     return 0;
   }
 
-  if (!args.command || booleanFlag(args, 'help') || args.command === 'help') {
+  if (booleanFlag(args, 'help') || args.command === 'help') {
     process.stdout.write(HELP);
-    return args.command ? 0 : 1;
+    return 0;
+  }
+
+  if (!args.command) {
+    process.stdout.write(HELP);
+    return 1;
   }
 
   const projectPath =
