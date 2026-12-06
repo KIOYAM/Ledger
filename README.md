@@ -18,6 +18,8 @@ npx pulsegraph export    # single-file, offline report.html
 
 Requires **Node.js 20+** and (for bootstrapping) `git`.
 
+Once the package is on the registry:
+
 ```bash
 npm install -g pulsegraph    # or use without installing: npx pulsegraph ui
 pulsegraph ui                # dashboard on http://127.0.0.1:4321
@@ -29,35 +31,42 @@ CLI is pre-bundled, so there is no build step and no TypeScript at runtime.
 ### From source
 
 ```bash
-npm install -g github:KIOYAM/Ledger   # installs, then builds the CLI + dashboard
-pulsegraph ui
-```
-
-Or clone it:
-
-```bash
 git clone https://github.com/KIOYAM/Ledger.git pulsegraph
 cd pulsegraph
 npm install        # the prepare script builds every package
 node bin/pulsegraph.mjs ui
 ```
 
+Installing straight from GitHub with `npm install -g github:KIOYAM/Ledger` is
+not supported: npm refuses global installs of a workspace root. Publish through
+`dist-package/` instead (below).
+
 `npm run build` compiles the TypeScript packages, bundles the dashboard into a
 single `packages/ui/dist/index.html` (~520 KB, also the template for the offline
 report), and finally inlines the private `@pulsegraph/*` workspaces into
 `packages/cli/dist/index.js` so the published package has no workspace deps.
 
-### Verifying a release locally
+### Building a release
 
 ```bash
-npm pack --pack-destination .        # runs build + typecheck + tests first
+npm run package                 # build + typecheck + tests + assemble dist-package/
+npm publish ./dist-package      # from an account with publish rights
+```
+
+Verify the exact artifact a user would get:
+
+```bash
+npm pack ./dist-package
 npm install -g ./pulsegraph-1.0.0.tgz
 pulsegraph --help
 pulsegraph ui --no-open --port 4399
 ```
 
-Published runtime dependencies are only `express`, `zod` and
-`@modelcontextprotocol/sdk`; everything else is inlined.
+Publishing goes through `dist-package/` because npm refuses global installs for
+a manifest that declares `workspaces` ("Workspaces not supported for global
+packages"). The assembled manifest drops the workspaces and ships only `bin/`,
+the bundled CLI and `packages/ui/dist`. Runtime dependencies are `express`,
+`zod` and `@modelcontextprotocol/sdk`; every workspace is inlined.
 
 ## Quick start
 
