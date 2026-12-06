@@ -21,6 +21,10 @@ jobs:
         node: [20, 22]
     steps:
       - uses: actions/checkout@v4
+        with:
+          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
+          # an empty runner, so fetch every ref instead of the single commit.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -44,6 +48,10 @@ jobs:
     needs: verify
     steps:
       - uses: actions/checkout@v4
+        with:
+          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
+          # an empty runner, so fetch every ref instead of the single commit.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -93,6 +101,10 @@ jobs:
     needs: verify
     steps:
       - uses: actions/checkout@v4
+        with:
+          # GitHub's git layer rejects a by-SHA fetch of a just-pushed commit from
+          # an empty runner, so fetch every ref instead of the single commit.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
