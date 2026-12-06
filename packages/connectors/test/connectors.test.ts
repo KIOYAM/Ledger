@@ -153,14 +153,14 @@ describe('connector apply', () => {
 
 describe('detection', () => {
   it('reports not_found for a clean machine, then connected after apply', async () => {
-    const before = await detectTools({ projectPath, homeDir, platform: 'linux' });
+    const before = await detectTools({ projectPath, homeDir, platform: 'linux', env: {} });
     expect(before).toHaveLength(4);
     expect(before.every((tool) => tool.status === 'not_found')).toBe(true);
 
     const plan = await planConnector({ toolId: 'freebuff', projectPath, homeDir });
     await applyConnectorPlan(plan, { approved: true });
 
-    const after = await detectTools({ projectPath, homeDir, platform: 'linux' });
+    const after = await detectTools({ projectPath, homeDir, platform: 'linux', env: {} });
     const freebuff = after.find((tool) => tool.id === 'freebuff');
     expect(freebuff?.status).toBe('connected');
     expect(freebuff?.skillExists).toBe(true);
@@ -169,7 +169,7 @@ describe('detection', () => {
 
   it('detects an installed tool from its config directory', async () => {
     await mkdir(join(homeDir, '.config', 'opencode'), { recursive: true });
-    const tools = await detectTools({ projectPath, homeDir, platform: 'linux' });
+    const tools = await detectTools({ projectPath, homeDir, platform: 'linux', env: {} });
     const opencode = tools.find((tool) => tool.id === 'opencode');
     expect(opencode?.status).toBe('detected');
   });
