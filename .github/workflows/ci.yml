@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: build · typecheck · test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Build every package
+        run: npm run build
+
+      - name: Typecheck (strict)
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm test
+
+  package:
+    name: packaged install starts
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+      - name: Assemble the publishable folder
+        run: node scripts/build-package.mjs
+
+      - name: Pack it exactly as a user would receive it
+        run: npm pack ./dist-package --pack-destination "$RUNNER_TEMP"
+
+      - name: Install globally into a clean prefix
+        run: |
+          npm install -g --prefix "$RUNNER_TEMP/install" "$RUNNER_TEMP"/pulsegraph-1.0.0.tgz
+          test -x "$RUNNER_TEMP/install/bin/pulsegraph"
+
+      - name: CLI answers
+        run: |
+          "$RUNNER_TEMP/install/bin/pulsegraph" --version
+          "$RUNNER_TEMP/install/bin/pulsegraph" --help
+
+      - name: Dashboard serves from the installed package
+        run: |
+          scratch=$(mktemp -d)
+          "$RUNNER_TEMP/install/bin/pulsegraph" ui --no-open --port 4399 --project "$scratch" &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4399/api/state; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = "1"
+
+          curl -fsS -o /dev/null http://127.0.0.1:4399/
+          curl -fsS -o /dev/null http://127.0.0.1:4399/api/state
+          curl -fsS -o /dev/null http://127.0.0.1:4399/api/report
+
+  commands:
+    name: commands · bootstrap · export · mcp handshake
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+      - name: Prove bootstrap, export and the MCP handshake
+        run: node scripts/command-smoke.mjs
