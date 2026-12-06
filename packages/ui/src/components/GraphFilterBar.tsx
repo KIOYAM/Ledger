@@ -6,7 +6,7 @@
  * - kanban: prominent badge, larger touch target, column header placement
  * - workspace: filter chip style, project-level scope
  * 
- * Same underlying logic (filter state, event emission) but different presentation parameters
+ * Uses @pulsegraph/tokens 3-layer design token system
  */
 
 import React, { memo, useState, useCallback, useMemo, useEffect, type ChangeEvent } from 'react';
@@ -31,7 +31,7 @@ interface GraphFilterBarProps {
   className?: string;
 }
 
-/** Variant-specific styling */
+/** Variant-specific styling using design tokens */
 const VARIANT_STYLES: Record<FilterBarVariant, {
   container: React.CSSProperties;
   section: React.CSSProperties;
@@ -53,25 +53,25 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
       padding: '4px 8px', 
       fontSize: '10px', 
       borderRadius: 6,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-2)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-filter-dashboard-bg)',
+      color: 'var(--pg-filter-dashboard-text)',
       cursor: 'pointer',
       transition: 'all 0.15s ease',
       whiteSpace: 'nowrap',
     },
     chipActive: {
-      background: 'var(--pg-accent-soft)',
-      borderColor: 'var(--pg-accent)',
-      color: 'var(--pg-accent)',
+      background: 'var(--pg-filter-dashboard-selected-bg)',
+      borderColor: 'var(--pg-filter-dashboard-selected-border)',
+      color: 'var(--pg-filter-dashboard-selected-text)',
     },
     input: {
       padding: '6px 10px',
       fontSize: '11px',
       borderRadius: 6,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       width: '100%',
       outline: 'none',
     },
@@ -79,32 +79,32 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
       padding: '6px 10px',
       fontSize: '11px',
       borderRadius: 6,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
     },
     button: {
       padding: '6px 12px',
       fontSize: '11px',
       borderRadius: 6,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
       transition: 'all 0.15s ease',
     },
     label: {
       fontSize: '10px',
       fontWeight: '500',
-      color: 'var(--pg-ink-3)',
+      color: 'var(--pg-graph-ink-3)',
       textTransform: 'uppercase',
       letterSpacing: '0.05em',
     },
     count: {
       fontSize: '11px',
-      color: 'var(--pg-ink-3)',
-      fontFamily: 'JetBrains Mono, monospace',
+      color: 'var(--pg-graph-ink-3)',
+      fontFamily: 'var(--pg-font-mono)',
     },
     gap: 8,
     padding: 12,
@@ -116,28 +116,28 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
     chip: {
       padding: '6px 12px',
       fontSize: '11px',
-      borderRadius: 20,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-2)',
+      borderRadius: 'var(--pg-graph-radius-chip)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-filter-kanban-bg)',
+      color: 'var(--pg-filter-kanban-text)',
       cursor: 'pointer',
       transition: 'all 0.15s ease',
       whiteSpace: 'nowrap',
       fontWeight: '500',
     },
     chipActive: {
-      background: 'var(--pg-accent)',
-      borderColor: 'var(--pg-accent)',
-      color: 'var(--pg-ink-1)',
-      boxShadow: '0 0 0 1px var(--pg-accent), 0 4px 12px rgba(56,189,248,0.3)',
+      background: 'var(--pg-filter-kanban-selected-bg)',
+      borderColor: 'var(--pg-filter-kanban-selected-border)',
+      color: 'var(--pg-filter-kanban-selected-text)',
+      boxShadow: '0 0 0 1px var(--pg-filter-kanban-selected-border), 0 4px 12px rgba(56,189,248,0.3)',
     },
     input: {
       padding: '8px 14px',
       fontSize: '12px',
       borderRadius: 8,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       minWidth: 200,
       outline: 'none',
     },
@@ -145,18 +145,18 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
       padding: '8px 14px',
       fontSize: '12px',
       borderRadius: 8,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
     },
     button: {
       padding: '8px 16px',
       fontSize: '12px',
       borderRadius: 8,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
       fontWeight: '500',
       transition: 'all 0.15s ease',
@@ -164,13 +164,13 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
     label: {
       fontSize: '11px',
       fontWeight: '600',
-      color: 'var(--pg-ink-2)',
+      color: 'var(--pg-graph-ink-2)',
     },
     count: {
       fontSize: '12px',
       fontWeight: '600',
-      color: 'var(--pg-accent)',
-      fontFamily: 'JetBrains Mono, monospace',
+      color: 'var(--pg-graph-accent)',
+      fontFamily: 'var(--pg-font-mono)',
     },
     gap: 8,
     padding: '8px 12px',
@@ -183,25 +183,25 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
       padding: '3px 8px',
       fontSize: '10px',
       borderRadius: 4,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-inset)',
-      color: 'var(--pg-ink-2)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-filter-workspace-bg)',
+      color: 'var(--pg-filter-workspace-text)',
       cursor: 'pointer',
       transition: 'all 0.15s ease',
       whiteSpace: 'nowrap',
     },
     chipActive: {
-      background: 'var(--pg-accent-soft)',
-      borderColor: 'var(--pg-accent)',
-      color: 'var(--pg-accent)',
+      background: 'var(--pg-filter-workspace-selected-bg)',
+      borderColor: 'var(--pg-filter-workspace-selected-border)',
+      color: 'var(--pg-filter-workspace-selected-text)',
     },
     input: {
       padding: '5px 10px',
       fontSize: '11px',
       borderRadius: 4,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       flex: 1,
       minWidth: 150,
       outline: 'none',
@@ -210,31 +210,31 @@ const VARIANT_STYLES: Record<FilterBarVariant, {
       padding: '5px 10px',
       fontSize: '11px',
       borderRadius: 4,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
     },
     button: {
       padding: '5px 10px',
       fontSize: '11px',
       borderRadius: 4,
-      border: '1px solid var(--pg-hairline)',
-      background: 'var(--pg-panel)',
-      color: 'var(--pg-ink-1)',
+      border: '1px solid var(--pg-graph-hairline)',
+      background: 'var(--pg-graph-panel)',
+      color: 'var(--pg-graph-ink-1)',
       cursor: 'pointer',
     },
     label: {
       fontSize: '9px',
       fontWeight: '500',
-      color: 'var(--pg-ink-3)',
+      color: 'var(--pg-graph-ink-3)',
       textTransform: 'uppercase',
       letterSpacing: '0.03em',
     },
     count: {
       fontSize: '10px',
-      color: 'var(--pg-ink-3)',
-      fontFamily: 'JetBrains Mono, monospace',
+      color: 'var(--pg-graph-ink-3)',
+      fontFamily: 'var(--pg-font-mono)',
     },
     gap: 6,
     padding: 8,
@@ -278,13 +278,13 @@ const FilterChip = memo(function FilterChip({
       {label}
       {count !== undefined && (
         <span style={{
-          background: active ? 'var(--pg-accent)' : 'var(--pg-hairline)',
-          color: active ? 'var(--pg-ink-1)' : 'var(--pg-ink-3)',
+          background: active ? 'var(--pg-graph-accent)' : 'var(--pg-graph-hairline)',
+          color: active ? 'var(--pg-graph-ink-1)' : 'var(--pg-graph-ink-3)',
           borderRadius: 10,
           padding: '0 5px',
           fontSize: '9px',
           fontWeight: '600',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--pg-font-mono)',
         }}>
           {count}
         </span>
@@ -295,7 +295,7 @@ const FilterChip = memo(function FilterChip({
           style={{
             background: 'none',
             border: 'none',
-            color: active ? 'var(--pg-ink-1)' : 'var(--pg-ink-3)',
+            color: active ? 'var(--pg-graph-ink-1)' : 'var(--pg-graph-ink-3)',
             cursor: 'pointer',
             padding: 0,
             display: 'flex',
@@ -434,7 +434,7 @@ export const GraphFilterBar = memo(function GraphFilterBar({
             style={{
               background: 'none',
               border: 'none',
-              color: 'var(--pg-ink-3)',
+              color: 'var(--pg-graph-ink-3)',
               cursor: 'pointer',
               padding: 2,
               lineHeight: 1,
@@ -505,8 +505,8 @@ export const GraphFilterBar = memo(function GraphFilterBar({
         <>
           {renderChipGroup({
             label: 'Node Types',
-            items: availableNodeTypes as string[],
-            activeItems: filter.nodeTypes as string[],
+            items: availableNodeTypes,
+            activeItems: filter.nodeTypes,
             sectionKey: 'types',
             getLabel: (t) => t.replace('_', ' '),
             onToggle: (type) => {
@@ -520,8 +520,8 @@ export const GraphFilterBar = memo(function GraphFilterBar({
 
           {renderChipGroup({
             label: 'Status',
-            items: availableStatuses as string[],
-            activeItems: filter.statuses as string[],
+            items: availableStatuses,
+            activeItems: filter.statuses,
             sectionKey: 'statuses',
             getLabel: (s) => s.replace('_', ' '),
             onToggle: (status) => {
@@ -535,8 +535,8 @@ export const GraphFilterBar = memo(function GraphFilterBar({
 
           {renderChipGroup({
             label: 'Categories',
-            items: availableCategories as string[],
-            activeItems: filter.categories as string[],
+            items: availableCategories,
+            activeItems: filter.categories,
             sectionKey: 'categories',
             getLabel: (c) => c,
             onToggle: (category) => {
@@ -553,8 +553,8 @@ export const GraphFilterBar = memo(function GraphFilterBar({
       {availableEdgeTypes.length > 0 && (
         renderChipGroup({
           label: 'Edge Types',
-          items: availableEdgeTypes as string[],
-          activeItems: filter.edgeTypes as string[],
+          items: availableEdgeTypes,
+          activeItems: filter.edgeTypes,
           sectionKey: 'edges',
           getLabel: (e) => e.replace('_', ' '),
           onToggle: (edgeType) => {
@@ -590,29 +590,29 @@ export const GraphFilterBar = memo(function GraphFilterBar({
             type="checkbox"
             checked={filter.showEdges}
             onChange={(e) => onFilterChange({ showEdges: e.target.checked })}
-            style={{ width: 14, height: 14, accentColor: 'var(--pg-accent)' }}
+            style={{ width: 14, height: 14, accentColor: 'var(--pg-graph-accent)' }}
           />
-          <span style={{ fontSize: '11px', color: 'var(--pg-ink-2)' }}>Show Edges</span>
+          <span style={{ fontSize: '11px', color: 'var(--pg-graph-ink-2)' }}>Show Edges</span>
         </label>
       </div>
 
       {(filter.nodeTypes.length > 0 || filter.statuses.length > 0 || 
         filter.categories.length > 0 || filter.edgeTypes.length > 0 || filter.searchQuery) && (
-        <div style={styles.section}>
-          <button
-            type="button"
-            onClick={() => onFilterChange({
-              nodeTypes: [],
-              statuses: [],
-              categories: [],
-              edgeTypes: [],
-              searchQuery: '',
-            })}
-            style={{ ...styles.button, color: 'var(--pg-danger)', borderColor: 'var(--pg-danger)' }}
-          >
-            Clear All Filters
-          </button>
-        </div>
+      <div style={styles.section}>
+        <button
+          type="button"
+          onClick={() => onFilterChange({
+            nodeTypes: [],
+            statuses: [],
+            categories: [],
+            edgeTypes: [],
+            searchQuery: '',
+          })}
+          style={{ ...styles.button, color: 'var(--pg-graph-danger)', borderColor: 'var(--pg-graph-danger)' }}
+        >
+          Clear All Filters
+        </button>
+      </div>
       )}
 
       <div style={{ ...styles.count, marginTop: 'auto', textAlign: variant === 'dashboard' ? 'left' : 'center' }}>
@@ -655,7 +655,7 @@ export const FilterChips = memo(function FilterChips({
         />
       ))}
       {hidden > 0 && (
-        <span style={{ ...styles.chip, color: 'var(--pg-ink-3)' }}>
+        <span style={{ ...styles.chip, color: 'var(--pg-graph-ink-3)' }}>
           +{hidden} more
         </span>
       )}

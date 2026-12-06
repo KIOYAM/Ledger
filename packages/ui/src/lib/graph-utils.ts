@@ -2,6 +2,7 @@
  * Graph Utilities for PulseGraph Knowledge Node Engine
  * 
  * Helpers for layout, filtering, color mapping, hit-testing, and graph algorithms
+ * Uses @pulsegraph/tokens design tokens for consistent theming
  */
 
 import type { 
@@ -45,53 +46,54 @@ export interface EdgeStyle {
   opacity: number;
 }
 
-/** Color palette for node types */
+/** Color palette for node types - uses CSS custom properties from design tokens */
 export const NODE_TYPE_COLORS: Record<GraphNodeType, { bg: string; border: string; text: string; icon: string }> = {
-  task: { bg: '#1e3a5f', border: '#3b82f6', text: '#93c5fd', icon: '□' },
-  file: { bg: '#1e4228', border: '#22c55e', text: '#86efac', icon: '📄' },
-  commit: { bg: '#3f2e1e', border: '#f59e0b', text: '#fde047', icon: '⌁' },
-  milestone: { bg: '#2d1b4e', border: '#a855f7', text: '#d8b4fe', icon: '◇' },
-  proof: { bg: '#1e3a2f', border: '#10b981', text: '#6ee7b7', icon: '✓' },
-  symbol: { bg: '#1e2a4a', border: '#6366f1', text: '#a5b4fc', icon: 'ƒ' },
-  module: { bg: '#1a3a2e', border: '#14b8a6', text: '#5eead4', icon: '◈' },
-  web_page: { bg: '#3a1e3a', border: '#ec4899', text: '#f9a8d4', icon: '🌐' },
-  web_dependency: { bg: '#2a1e3a', border: '#f43f5e', text: '#fda4af', icon: '🔗' },
+  task: { bg: 'var(--pg-node-task)', border: 'var(--pg-node-task)', text: 'var(--pg-node-task)', icon: '□' },
+  file: { bg: 'var(--pg-node-file)', border: 'var(--pg-node-file)', text: 'var(--pg-node-file)', icon: '📄' },
+  commit: { bg: 'var(--pg-node-commit)', border: 'var(--pg-node-commit)', text: 'var(--pg-node-commit)', icon: '⌁' },
+  milestone: { bg: 'var(--pg-node-milestone)', border: 'var(--pg-node-milestone)', text: 'var(--pg-node-milestone)', icon: '◇' },
+  proof: { bg: 'var(--pg-node-proof)', border: 'var(--pg-node-proof)', text: 'var(--pg-node-proof)', icon: '✓' },
+  symbol: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: 'ƒ' },
+  module: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '◈' },
+  web_page: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '🌐' },
+  web_dependency: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '🔗' },
 };
 
-/** Color palette for edge types */
+/** Color palette for edge types - uses CSS custom properties from design tokens */
 export const EDGE_TYPE_COLORS: Record<GraphEdgeType, { color: string; dash?: string; label?: string }> = {
-  leads_to: { color: '#3b82f6', dash: '0', label: 'leads to' },
-  fixes: { color: '#ef4444', dash: '0', label: 'fixes' },
-  depends_on: { color: '#f59e0b', dash: '0', label: 'depends on' },
-  impacts: { color: '#a855f7', dash: '0', label: 'impacts' },
-  suggested_next: { color: '#22c55e', dash: '5,5', label: 'suggested' },
-  imports: { color: '#6366f1', dash: '3,3', label: 'imports' },
-  exports: { color: '#14b8a6', dash: '3,3', label: 'exports' },
-  calls: { color: '#ec4899', dash: '2,2', label: 'calls' },
-  extends: { color: '#f97316', dash: '0', label: 'extends' },
-  references: { color: '#84cc16', dash: '4,4', label: 'references' },
-  contains: { color: '#64748b', dash: '0', label: 'contains' },
+  leads_to: { color: 'var(--pg-edge-leads_to)', dash: '0', label: 'leads to' },
+  fixes: { color: 'var(--pg-edge-fixes)', dash: '0', label: 'fixes' },
+  depends_on: { color: 'var(--pg-edge-depends_on)', dash: '0', label: 'depends on' },
+  impacts: { color: 'var(--pg-edge-impacts)', dash: '0', label: 'impacts' },
+  suggested_next: { color: 'var(--pg-edge-suggested_next)', dash: '5,5', label: 'suggested' },
+  imports: { color: 'var(--pg-edge-imports)', dash: '3,3', label: 'imports' },
+  exports: { color: 'var(--pg-edge-exports)', dash: '3,3', label: 'exports' },
+  calls: { color: 'var(--pg-edge-calls)', dash: '2,2', label: 'calls' },
+  extends: { color: 'var(--pg-edge-extends)', dash: '0', label: 'extends' },
+  references: { color: 'var(--pg-edge-references)', dash: '4,4', label: 'references' },
+  contains: { color: 'var(--pg-edge-contains)', dash: '0', label: 'contains' },
 };
 
-/** Status colors */
+/** Status colors - uses semantic design tokens */
 export const STATUS_COLORS: Record<string, string> = {
-  pending: '#fbbf24',
-  in_progress: '#3b82f6',
-  awaiting_proof: '#f97316',
-  completed: '#22c55e',
+  pending: 'var(--pg-graph-warn)',
+  in_progress: 'var(--pg-graph-info)',
+  awaiting_proof: 'var(--pg-graph-attention)',
+  completed: 'var(--pg-graph-ok)',
 };
 
-/** Category colors */
+/** Category colors - uses semantic design tokens */
 export const CATEGORY_COLORS: Record<string, string> = {
-  bugfix: '#ef4444',
-  enhancement: '#3b82f6',
-  refactor: '#f59e0b',
-  docs: '#06b6d4',
-  chore: '#64748b',
+  bugfix: 'var(--pg-graph-danger)',
+  enhancement: 'var(--pg-graph-info)',
+  refactor: 'var(--pg-graph-warn)',
+  docs: 'var(--pg-graph-attention)',
+  chore: 'var(--pg-graph-ink-3)',
 };
 
 /**
  * Get node style based on type and state
+ * Uses design tokens for consistent theming
  */
 export function getNodeStyle(
   node: KnowledgeNode,
@@ -135,6 +137,9 @@ export function getNodeStyle(
 }
 
 function lightenColor(hex: string, factor: number): string {
+  // Handle CSS custom properties
+  if (hex.startsWith('var(')) return hex;
+  
   const rgb = hexToRgb(hex);
   if (!rgb) return hex;
   const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * factor));
@@ -144,6 +149,9 @@ function lightenColor(hex: string, factor: number): string {
 }
 
 function darkenColor(hex: string, factor: number): string {
+  // Handle CSS custom properties
+  if (hex.startsWith('var(')) return hex;
+  
   const rgb = hexToRgb(hex);
   if (!rgb) return hex;
   const r = Math.round(rgb.r * (1 - factor));
@@ -168,6 +176,7 @@ function rgbToHex(r: number, g: number, b: number): string {
 
 /**
  * Get edge style based on type
+ * Uses design tokens for consistent theming
  */
 export function getEdgeStyle(
   edge: KnowledgeEdge,

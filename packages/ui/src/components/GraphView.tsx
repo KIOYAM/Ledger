@@ -2,7 +2,11 @@
  * GraphView - Main Node Graph Visualization Component
  * 
  * Interactive canvas for rendering knowledge graph nodes and edges.
- * Supports pan/zoom, selection, hover, and keyboard navigation.
+ * Supports pan/zoom, selection, hover, keyboard navigation, and GSAP animations.
+ * 
+ * Design tokens: uses @pulsegraph/tokens 3-layer spine
+ * Motion: GSAP via @gsap/react, reduced-motion safe
+ * Accessibility: WCAG AA, keyboard-first, focus-visible
  */
 
 import React, {
@@ -12,12 +16,13 @@ import React, {
   useEffect,
   useMemo,
   memo,
-  type SVGProps,
   type MouseEvent,
   type KeyboardEvent,
   type WheelEvent,
 } from 'react';
-import type { KnowledgeNode, KnowledgeEdge, KnowledgeGraph, GraphNodeType, GraphEdgeType, GraphFilterState, Viewport } from '../types';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import type { KnowledgeNode, KnowledgeEdge, KnowledgeGraph, GraphFilterState, Viewport } from '../types';
 import {
   filterGraphNodes,
   getNodeStyle,
@@ -47,7 +52,7 @@ interface GraphViewProps {
   reducedMotion: boolean;
 }
 
-/** Edge component */
+/** Edge component with GSAP animations */
 const GraphEdge = memo(function GraphEdge({
   edge,
   nodes,
@@ -63,7 +68,9 @@ const GraphEdge = memo(function GraphEdge({
 }) {
   const source = nodes.get(edge.source);
   const target = nodes.get(edge.target);
-  
+  const pathRef = useRef<SVGPathElement>(null);
+  const isMounted = useRef(true);
+
   if (!source?.position || !target?.position) return null;
 
   const sourceScreen = graphToScreen(source.position.x, source.position.y, viewport);
@@ -104,8 +111,29 @@ const GraphEdge = memo(function GraphEdge({
     ? `M ${startX} ${startY} Q ${midX + perpX} ${midY + perpY} ${endX} ${endY}`
     : `M ${startX} ${startY} L ${endX} ${endY}`;
 
+  // GSAP entrance animation
+  useGSAP(() => {
+    if (!pathRef.current || isMounted.current) return;
+    if (document.documentElement.dataset.motion === 'reduced' || 
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
+    const path = pathRef.current;
+    const length = path.getTotalLength();
+    
+    gsap.fromTo(path, 
+      { strokeDashoffset: length, strokeDasharray: length },
+      { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }
+    );
+  }, [edge.id, pathData]);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => { isMounted.current = false; };
+  }, []);
+
   return (
     <path
+      ref={pathRef}
       d={pathData}
       stroke={style.stroke}
       strokeWidth={style.strokeWidth}
@@ -116,12 +144,15 @@ const GraphEdge = memo(function GraphEdge({
       fill="none"
       style={{
         transition: 'stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease',
+        willChange: 'stroke, stroke-width, opacity',
       }}
+      data-edge-id={edge.id}
+      data-edge-type={edge.type}
     />
   );
 });
 
-/** Node component */
+/** Node component with GSAP animations */
 const GraphNode = memo(function GraphNode({
   node,
   viewport,
@@ -142,6 +173,8 @@ const GraphNode = memo(function GraphNode({
   onMouseDown: (e: React.MouseEvent<SVGGElement>) => void;
 }) {
   if (!node.position) return null;
+  const nodeRef = useRef<SVGGElement>(null);
+  const isMounted = useRef(true);
 
   const screenPos = graphToScreen(node.position.x, node.position.y, viewport);
   const state = selected ? 'selected' : hovered ? 'hover' : dimmed ? 'dimmed' : 'default';
@@ -155,15 +188,54 @@ const GraphNode = memo(function GraphNode({
     return null;
   }
 
+  // GSAP hover/selection animations
+  useGSAP(() => {
+    if (!nodeRef.current || isMounted.current) return;
+    if (document.documentElement.dataset.motion === 'reduced' || 
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
+    const circle = nodeRef.current.querySelector('circle[data-node-circle]');
+    if (!circle) return;
+
+    if (selected) {
+      gsap.to(circle, {
+        r: style.radius + 2,
+        duration: 0.2,
+        ease: 'power2.out',
+      });
+    } else if (hovered) {
+      gsap.to(circle, {
+        r: style.radius + 1,
+        duration: 0.15,
+        ease: 'power2.out',
+      });
+    } else {
+      gsap.to(circle, {
+        r: style.radius,
+        duration: 0.15,
+        ease: 'power2.out',
+      });
+    }
+  }, [selected, hovered, style.radius]);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => { isMounted.current = false; };
+  }, []);
+
   return (
     <g
+      ref={nodeRef}
       onClick={onClick}
       onMouseEnter={onHover}
       onMouseDown={onMouseDown}
       style={{ cursor: 'pointer' }}
       transform={`translate(${screenPos.x}, ${screenPos.y}) scale(${1 / viewport.zoom})`}
+      data-node-id={node.id}
+      data-node-type={node.type}
     >
       <circle
+        data-node-circle="true"
         r={style.radius}
         fill={style.fill}
         stroke={style.stroke}
@@ -179,11 +251,11 @@ const GraphNode = memo(function GraphNode({
         textAnchor="middle"
         fontSize={style.fontSize}
         fontWeight={style.fontWeight as any}
-        fill="var(--pg-ink-1)"
+        fill="var(--pg-graph-ink-1)"
         style={{
           pointerEvents: 'none',
           userSelect: 'none',
-          fontFamily: 'inherit',
+          fontFamily: 'var(--pg-font-sans)',
           maxWidth: 120,
         }}
       >
@@ -193,7 +265,7 @@ const GraphNode = memo(function GraphNode({
         <circle
           r={style.radius + 4}
           fill="none"
-          stroke="var(--pg-accent)"
+          stroke="var(--pg-graph-accent)"
           strokeWidth={2 / viewport.zoom}
           strokeDasharray="4 4"
           style={{ pointerEvents: 'none' }}
@@ -252,7 +324,7 @@ const Minimap = memo(function Minimap({
   return (
     <div className="panel" style={{ position: 'relative', width: size, height: size }}>
       <svg width={size} height={size} onClick={handleClick} style={{ pointerEvents: 'auto' }}>
-        <rect x={0} y={0} width={size} height={size} fill="var(--pg-panel)" rx={8} />
+        <rect x={0} y={0} width={size} height={size} fill="var(--pg-graph-minimap-bg)" rx={8} />
         <g transform={`translate(${offsetX}, ${offsetY}) scale(${scale})`}>
           {nodes.map(node => {
             if (!node.position) return null;
@@ -277,7 +349,7 @@ const Minimap = memo(function Minimap({
           width={viewportRect.width}
           height={viewportRect.height}
           fill="none"
-          stroke="var(--pg-accent)"
+          stroke="var(--pg-graph-accent)"
           strokeWidth={2}
           rx={2}
           style={{ pointerEvents: 'none' }}
@@ -362,7 +434,7 @@ export const GraphView = memo(function GraphView({
     e.preventDefault();
   }, [viewport]);
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
+  const handleMouseMove = useCallback((e: MouseEvent<SVGSVGElement>) => {
     if (!dragging || !dragStart || !viewportStart) return;
     
     const dx = e.clientX - dragStart.x;
@@ -451,6 +523,8 @@ export const GraphView = memo(function GraphView({
       }}
       tabIndex={0}
       onKeyDown={handleKeyDown}
+      role="application"
+      aria-label="Knowledge graph visualization"
     >
       <svg
         ref={svgRef}
@@ -475,7 +549,7 @@ export const GraphView = memo(function GraphView({
             orient="auto"
             markerUnits="strokeWidth"
           >
-            <path d="M0,0 L0,6 L9,3 z" fill="var(--pg-ink-3)" />
+            <path d="M0,0 L0,6 L9,3 z" fill="var(--pg-graph-ink-3)" />
           </marker>
         </defs>
         

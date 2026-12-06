@@ -3,6 +3,8 @@
  * 
  * Shows color mapping for node types, edge types, statuses, and categories.
  * Click to isolate/filter by type.
+ * 
+ * Uses @pulsegraph/tokens 3-layer design token system
  */
 
 import React, { memo, useState, type ChangeEvent } from 'react';
@@ -22,49 +24,49 @@ interface GraphLegendProps {
   className?: string;
 }
 
-/** Node type configuration */
+/** Node type configuration using design tokens */
 const NODE_TYPE_CONFIG: Record<GraphNodeType, { label: string; color: string; icon: string; description: string }> = {
-  task: { label: 'Task', color: '#3b82f6', icon: '▣', description: 'Work items and milestones' },
-  file: { label: 'File', color: '#22c55e', icon: '📄', description: 'Source code files' },
-  commit: { label: 'Commit', color: '#f59e0b', icon: '⌁', description: 'Git commits' },
-  milestone: { label: 'Milestone', color: '#a855f7', icon: '◇', description: 'Task sub-goals' },
-  proof: { label: 'Proof', color: '#10b981', icon: '✓', description: 'Verified completions' },
-  symbol: { label: 'Symbol', color: '#6366f1', icon: 'ƒ', description: 'Functions, classes, types' },
-  module: { label: 'Module', color: '#14b8a6', icon: '◈', description: 'Code modules/packages' },
-  web_page: { label: 'Web Page', color: '#ec4899', icon: '🌐', description: 'Analyzed web pages' },
-  web_dependency: { label: 'Web Dep', color: '#f43f5e', icon: '🔗', description: 'External dependencies' },
+  task: { label: 'Task', color: 'var(--pg-node-task)', icon: '▣', description: 'Work items and milestones' },
+  file: { label: 'File', color: 'var(--pg-node-file)', icon: '📄', description: 'Source code files' },
+  commit: { label: 'Commit', color: 'var(--pg-node-commit)', icon: '⌁', description: 'Git commits' },
+  milestone: { label: 'Milestone', color: 'var(--pg-node-milestone)', icon: '◇', description: 'Task sub-goals' },
+  proof: { label: 'Proof', color: 'var(--pg-node-proof)', icon: '✓', description: 'Verified completions' },
+  symbol: { label: 'Symbol', color: 'var(--pg-node-default)', icon: 'ƒ', description: 'Functions, classes, types' },
+  module: { label: 'Module', color: 'var(--pg-node-default)', icon: '◈', description: 'Code modules/packages' },
+  web_page: { label: 'Web Page', color: 'var(--pg-node-default)', icon: '🌐', description: 'Analyzed web pages' },
+  web_dependency: { label: 'Web Dep', color: 'var(--pg-node-default)', icon: '🔗', description: 'External dependencies' },
 };
 
-/** Edge type configuration */
+/** Edge type configuration using design tokens */
 const EDGE_TYPE_CONFIG: Record<GraphEdgeType, { label: string; color: string; dash: string; description: string }> = {
-  leads_to: { label: 'Leads To', color: '#3b82f6', dash: 'none', description: 'Sequential task flow' },
-  fixes: { label: 'Fixes', color: '#ef4444', dash: 'none', description: 'Bug fix relationship' },
-  depends_on: { label: 'Depends On', color: '#f59e0b', dash: 'none', description: 'Dependency' },
-  impacts: { label: 'Impacts', color: '#a855f7', dash: 'none', description: 'Affects area' },
-  suggested_next: { label: 'Suggested Next', color: '#22c55e', dash: '5,5', description: 'AI-suggested follow-up' },
-  imports: { label: 'Imports', color: '#6366f1', dash: '3,3', description: 'Code imports' },
-  exports: { label: 'Exports', color: '#14b8a6', dash: '3,3', description: 'Code exports' },
-  calls: { label: 'Calls', color: '#ec4899', dash: '2,2', description: 'Function calls' },
-  extends: { label: 'Extends', color: '#f97316', dash: 'none', description: 'Class inheritance' },
-  references: { label: 'References', color: '#84cc16', dash: '4,4', description: 'Cross-references' },
-  contains: { label: 'Contains', color: '#64748b', dash: 'none', description: 'File contains symbol' },
+  leads_to: { label: 'Leads To', color: 'var(--pg-edge-leads_to)', dash: 'none', description: 'Sequential task flow' },
+  fixes: { label: 'Fixes', color: 'var(--pg-edge-fixes)', dash: 'none', description: 'Bug fix relationship' },
+  depends_on: { label: 'Depends On', color: 'var(--pg-edge-depends_on)', dash: 'none', description: 'Dependency' },
+  impacts: { label: 'Impacts', color: 'var(--pg-edge-impacts)', dash: 'none', description: 'Affects area' },
+  suggested_next: { label: 'Suggested Next', color: 'var(--pg-edge-suggested_next)', dash: '5,5', description: 'AI-suggested follow-up' },
+  imports: { label: 'Imports', color: 'var(--pg-edge-imports)', dash: '3,3', description: 'Code imports' },
+  exports: { label: 'Exports', color: 'var(--pg-edge-exports)', dash: '3,3', description: 'Code exports' },
+  calls: { label: 'Calls', color: 'var(--pg-edge-calls)', dash: '2,2', description: 'Function calls' },
+  extends: { label: 'Extends', color: 'var(--pg-edge-extends)', dash: 'none', description: 'Class inheritance' },
+  references: { label: 'References', color: 'var(--pg-edge-references)', dash: '4,4', description: 'Cross-references' },
+  contains: { label: 'Contains', color: 'var(--pg-edge-contains)', dash: 'none', description: 'File contains symbol' },
 };
 
-/** Status configuration */
+/** Status configuration using design tokens */
 const STATUS_CONFIG: Record<TaskStatus, { label: string; color: string; description: string }> = {
-  pending: { label: 'Pending', color: '#fbbf24', description: 'Not yet started' },
-  in_progress: { label: 'In Progress', color: '#3b82f6', description: 'Currently being worked on' },
-  awaiting_proof: { label: 'Awaiting Proof', color: '#f97316', description: 'Waiting for verification' },
-  completed: { label: 'Completed', color: '#22c55e', description: 'Verified complete' },
+  pending: { label: 'Pending', color: 'var(--pg-graph-warn)', description: 'Not yet started' },
+  in_progress: { label: 'In Progress', color: 'var(--pg-graph-info)', description: 'Currently being worked on' },
+  awaiting_proof: { label: 'Awaiting Proof', color: 'var(--pg-graph-attention)', description: 'Waiting for verification' },
+  completed: { label: 'Completed', color: 'var(--pg-graph-ok)', description: 'Verified complete' },
 };
 
-/** Category configuration */
+/** Category configuration using design tokens */
 const CATEGORY_CONFIG: Record<TaskCategory, { label: string; color: string; description: string }> = {
-  bugfix: { label: 'Bug Fix', color: '#ef4444', description: 'Fixing defects' },
-  enhancement: { label: 'Enhancement', color: '#3b82f6', description: 'New features' },
-  refactor: { label: 'Refactor', color: '#f59e0b', description: 'Code restructuring' },
-  docs: { label: 'Documentation', color: '#06b6d4', description: 'Documentation updates' },
-  chore: { label: 'Chore', color: '#64748b', description: 'Maintenance tasks' },
+  bugfix: { label: 'Bug Fix', color: 'var(--pg-graph-danger)', description: 'Fixing defects' },
+  enhancement: { label: 'Enhancement', color: 'var(--pg-graph-info)', description: 'New features' },
+  refactor: { label: 'Refactor', color: 'var(--pg-graph-warn)', description: 'Code restructuring' },
+  docs: { label: 'Documentation', color: 'var(--pg-graph-attention)', description: 'Documentation updates' },
+  chore: { label: 'Chore', color: 'var(--pg-graph-ink-3)', description: 'Maintenance tasks' },
 };
 
 /** Legend item component */
@@ -96,13 +98,13 @@ const LegendItem = memo(function LegendItem<T extends string>({
         gap: 10,
         padding: '8px 12px',
         borderRadius: 8,
-        border: `1px solid ${isIsolated ? config.color : 'var(--pg-hairline)'}`,
+        border: `1px solid ${isIsolated ? config.color : 'var(--pg-graph-hairline)'}`,
         background: isIsolated 
           ? `${config.color}15` 
           : active 
-            ? 'var(--pg-panel)' 
-            : 'var(--pg-inset)',
-        color: isDimmed ? 'var(--pg-ink-3)' : 'var(--pg-ink-1)',
+            ? 'var(--pg-graph-panel)' 
+            : 'var(--pg-graph-inset)',
+        color: isDimmed ? 'var(--pg-graph-ink-3)' : 'var(--pg-graph-ink-1)',
         cursor: isIsolated ? 'default' : 'pointer',
         transition: 'all 0.15s ease',
         width: '100%',
@@ -140,7 +142,7 @@ const LegendItem = memo(function LegendItem<T extends string>({
         {showDescription && (
           <div style={{ 
             fontSize: '10px', 
-            color: 'var(--pg-ink-3)',
+            color: 'var(--pg-graph-ink-3)',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -187,9 +189,9 @@ const EdgeLegendItem = memo(function EdgeLegendItem({
         gap: 10,
         padding: '8px 12px',
         borderRadius: 8,
-        border: `1px solid ${isIsolated ? config.color : 'var(--pg-hairline)'}`,
-        background: isIsolated ? `${config.color}15` : active ? 'var(--pg-panel)' : 'var(--pg-inset)',
-        color: isDimmed ? 'var(--pg-ink-3)' : 'var(--pg-ink-1)',
+        border: `1px solid ${isIsolated ? config.color : 'var(--pg-graph-hairline)'}`,
+        background: isIsolated ? `${config.color}15` : active ? 'var(--pg-graph-panel)' : 'var(--pg-graph-inset)',
+        color: isDimmed ? 'var(--pg-graph-ink-3)' : 'var(--pg-graph-ink-1)',
         cursor: isIsolated ? 'default' : 'pointer',
         transition: 'all 0.15s ease',
         width: '100%',
@@ -229,7 +231,7 @@ const EdgeLegendItem = memo(function EdgeLegendItem({
         </div>
         <div style={{ 
           fontSize: '10px', 
-          color: 'var(--pg-ink-3)',
+          color: 'var(--pg-graph-ink-3)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -311,7 +313,7 @@ export const GraphLegend = memo(function GraphLegend({
           cursor: 'pointer',
           fontWeight: '600',
           fontSize: '11px',
-          color: 'var(--pg-ink-2)',
+          color: 'var(--pg-graph-ink-2)',
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
         }}>
@@ -346,10 +348,10 @@ export const GraphLegend = memo(function GraphLegend({
                   alignItems: 'center',
                   gap: 6,
                   padding: '4px 10px',
-                  borderRadius: 20,
-                  border: `1px solid ${isIsolated ? config.color : 'var(--pg-hairline)'}`,
-                  background: isIsolated ? `${config.color}15` : 'var(--pg-inset)',
-                  color: isIsolated ? config.color : 'var(--pg-ink-2)',
+                  borderRadius: 'var(--pg-graph-radius-chip)',
+                  border: `1px solid ${isIsolated ? config.color : 'var(--pg-graph-hairline)'}`,
+                  background: isIsolated ? `${config.color}15` : 'var(--pg-graph-inset)',
+                  color: isIsolated ? config.color : 'var(--pg-graph-ink-2)',
                   fontSize: '10px',
                   fontWeight: '500',
                   cursor: isIsolated ? 'default' : 'pointer',
@@ -369,7 +371,7 @@ export const GraphLegend = memo(function GraphLegend({
           })}
           {edgeTypes.length > 0 && (
             <>
-              <div style={{ width: 1, height: 20, background: 'var(--pg-hairline)', margin: '0 8' }} />
+              <div style={{ width: 1, height: 20, background: 'var(--pg-graph-hairline)', margin: '0 8' }} />
               {edgeTypes.map(type => {
                 const config = EDGE_TYPE_CONFIG[type];
                 const isIsolated = isolatedType === type;
@@ -385,10 +387,10 @@ export const GraphLegend = memo(function GraphLegend({
                       alignItems: 'center',
                       gap: 6,
                       padding: '4px 10px',
-                      borderRadius: 20,
-                      border: `1px solid ${isIsolated ? config.color : 'var(--pg-hairline)'}`,
-                      background: isIsolated ? `${config.color}15` : 'var(--pg-inset)',
-                      color: isIsolated ? config.color : 'var(--pg-ink-2)',
+                      borderRadius: 'var(--pg-graph-radius-chip)',
+                      border: `1px solid ${isIsolated ? config.color : 'var(--pg-graph-hairline)'}`,
+                      background: isIsolated ? `${config.color}15` : 'var(--pg-graph-inset)',
+                      color: isIsolated ? config.color : 'var(--pg-graph-ink-2)',
                       fontSize: '10px',
                       fontWeight: '500',
                       cursor: isIsolated ? 'default' : 'pointer',
@@ -418,9 +420,9 @@ export const GraphLegend = memo(function GraphLegend({
         justifyContent: 'space-between',
         marginBottom: 16,
         paddingBottom: 12,
-        borderBottom: '1px solid var(--pg-hairline)',
+        borderBottom: '1px solid var(--pg-graph-hairline)',
       }}>
-        <h3 style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: 'var(--pg-ink-1)' }}>
+        <h3 style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: 'var(--pg-graph-ink-1)' }}>
           Legend
         </h3>
         {isolatedType && (
@@ -436,9 +438,9 @@ export const GraphLegend = memo(function GraphLegend({
               padding: '4px 8px',
               fontSize: '10px',
               borderRadius: 4,
-              border: '1px solid var(--pg-hairline)',
-              background: 'var(--pg-panel)',
-              color: 'var(--pg-danger)',
+              border: '1px solid var(--pg-graph-hairline)',
+              background: 'var(--pg-graph-panel)',
+              color: 'var(--pg-graph-danger)',
               cursor: 'pointer',
             }}
           >
@@ -528,11 +530,11 @@ export const GraphLegend = memo(function GraphLegend({
         <div style={{ 
           marginTop: 16, 
           padding: 12, 
-          background: 'var(--pg-accent-soft)', 
-          border: '1px solid var(--pg-accent)',
+          background: 'var(--pg-graph-accent-soft)', 
+          border: '1px solid var(--pg-graph-accent)',
           borderRadius: 8,
           fontSize: '11px',
-          color: 'var(--pg-accent)',
+          color: 'var(--pg-graph-accent)',
         }}>
           Filtering by: <strong>{isolatedType}</strong>. Click "Clear Filter" to show all.
         </div>

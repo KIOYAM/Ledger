@@ -7,9 +7,13 @@
  * - workspace: subtle, minimal style
  * 
  * Types: leads_to, fixes, depends_on, impacts, suggested_next, imports, exports, calls, extends, references, contains
+ * 
+ * Uses @pulsegraph/tokens 3-layer design token system
  */
 
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useRef, useEffect } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
 import type { KnowledgeEdge, KnowledgeNode, GraphEdgeType } from '../types';
 import { getEdgeStyle, graphToScreen } from '../lib/graph-utils';
 
@@ -34,19 +38,19 @@ interface GraphEdgeProps {
   className?: string;
 }
 
-/** Edge type styling */
+/** Edge type styling using design tokens */
 const EDGE_TYPE_CONFIG: Record<GraphEdgeType, { color: string; dash?: string; label: string; weight: number }> = {
-  leads_to: { color: '#3b82f6', dash: '0', label: 'leads to', weight: 1.5 },
-  fixes: { color: '#ef4444', dash: '0', label: 'fixes', weight: 1.5 },
-  depends_on: { color: '#f59e0b', dash: '0', label: 'depends on', weight: 1.5 },
-  impacts: { color: '#a855f7', dash: '0', label: 'impacts', weight: 1.5 },
-  suggested_next: { color: '#22c55e', dash: '5,5', label: 'suggested', weight: 1 },
-  imports: { color: '#6366f1', dash: '3,3', label: 'imports', weight: 1 },
-  exports: { color: '#14b8a6', dash: '3,3', label: 'exports', weight: 1 },
-  calls: { color: '#ec4899', dash: '2,2', label: 'calls', weight: 1 },
-  extends: { color: '#f97316', dash: '0', label: 'extends', weight: 1.5 },
-  references: { color: '#84cc16', dash: '4,4', label: 'references', weight: 1 },
-  contains: { color: '#64748b', dash: '0', label: 'contains', weight: 1 },
+  leads_to: { color: 'var(--pg-edge-leads_to)', dash: '0', label: 'leads to', weight: 1.5 },
+  fixes: { color: 'var(--pg-edge-fixes)', dash: '0', label: 'fixes', weight: 1.5 },
+  depends_on: { color: 'var(--pg-edge-depends_on)', dash: '0', label: 'depends on', weight: 1.5 },
+  impacts: { color: 'var(--pg-edge-impacts)', dash: '0', label: 'impacts', weight: 1.5 },
+  suggested_next: { color: 'var(--pg-edge-suggested_next)', dash: '5,5', label: 'suggested', weight: 1 },
+  imports: { color: 'var(--pg-edge-imports)', dash: '3,3', label: 'imports', weight: 1 },
+  exports: { color: 'var(--pg-edge-exports)', dash: '3,3', label: 'exports', weight: 1 },
+  calls: { color: 'var(--pg-edge-calls)', dash: '2,2', label: 'calls', weight: 1 },
+  extends: { color: 'var(--pg-edge-extends)', dash: '0', label: 'extends', weight: 1.5 },
+  references: { color: 'var(--pg-edge-references)', dash: '4,4', label: 'references', weight: 1 },
+  contains: { color: 'var(--pg-edge-contains)', dash: '0', label: 'contains', weight: 1 },
 };
 
 /** Variant configurations */
@@ -98,6 +102,7 @@ export const GraphEdge = memo(function GraphEdge({
 }: GraphEdgeProps) {
   const config = VARIANT_CONFIG[variant];
   const typeConfig = EDGE_TYPE_CONFIG[edge.type] || EDGE_TYPE_CONFIG.depends_on;
+  const pathRef = useRef<SVGPathElement>(null);
 
   if (!sourceNode?.position || !targetNode?.position) return null;
 
@@ -150,6 +155,53 @@ export const GraphEdge = memo(function GraphEdge({
 
   const markerId = `arrowhead-${edge.type}-${variant}`;
 
+  // GSAP entrance animation
+  useGSAP(() => {
+    if (!pathRef.current) return;
+    if (document.documentElement.dataset.motion === 'reduced' || 
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
+    const path = pathRef.current;
+    const length = path.getTotalLength();
+    
+    gsap.fromTo(path, 
+      { strokeDashoffset: length, strokeDasharray: length },
+      { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }
+    );
+  }, [pathData]);
+
+  // GSAP highlight animation
+  useGSAP(() => {
+    if (!pathRef.current) return;
+    if (document.documentElement.dataset.motion === 'reduced' || 
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
+    const path = pathRef.current;
+    
+    if (highlighted) {
+      gsap.to(path, {
+        strokeWidth: config.highlightWidth / viewport.zoom,
+        opacity: 1,
+        duration: 0.15,
+        ease: 'power2.out',
+      });
+    } else if (dimmed) {
+      gsap.to(path, {
+        strokeWidth: config.baseWidth / viewport.zoom,
+        opacity: config.dimmedOpacity,
+        duration: 0.15,
+        ease: 'power2.out',
+      });
+    } else {
+      gsap.to(path, {
+        strokeWidth: config.baseWidth / viewport.zoom,
+        opacity: 0.6,
+        duration: 0.15,
+        ease: 'power2.out',
+      });
+    }
+  }, [highlighted, dimmed]);
+
   return (
     <g className={className} data-edge-id={edge.id} data-edge-type={edge.type}>
       <defs>
@@ -169,6 +221,7 @@ export const GraphEdge = memo(function GraphEdge({
       </defs>
 
       <path
+        ref={pathRef}
         d={pathData}
         stroke={stroke}
         strokeWidth={strokeWidth}
@@ -179,7 +232,7 @@ export const GraphEdge = memo(function GraphEdge({
         markerEnd={config.showArrowhead ? `url(#${markerId})` : 'none'}
         fill="none"
         style={{
-          transition: animated ? 'stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease' : 'none',
+          transition: 'stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease',
           cursor: onClick ? 'pointer' : 'default',
         }}
         onClick={onClick ? (e) => { e.stopPropagation(); onClick(edge); } : undefined}
@@ -195,7 +248,7 @@ export const GraphEdge = memo(function GraphEdge({
           fontWeight={500}
           fill={stroke}
           opacity={opacity * 0.8}
-          style={{ pointerEvents: 'none', userSelect: 'none', fontFamily: 'inherit' }}
+          style={{ pointerEvents: 'none', userSelect: 'none', fontFamily: 'var(--pg-font-sans)' }}
         >
           {typeConfig.label}
         </text>
@@ -246,15 +299,15 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
         left: position.x + 16,
         top: position.y + 16,
         zIndex: 1000,
-        background: 'var(--pg-panel-raised)',
-        border: '1px solid var(--pg-hairline)',
-        borderRadius: 10,
-        padding: 16,
+        background: 'var(--pg-graph-tooltip-bg)',
+        border: '1px solid var(--pg-graph-hairline)',
+        borderRadius: 'var(--pg-graph-radius-tooltip)',
+        padding: 'var(--pg-graph-tooltip-padding)',
         minWidth: 260,
         maxWidth: 360,
-        boxShadow: '0 12px 40px -12px rgba(0,0,0,0.5)',
-        fontFamily: 'Instrument Sans, ui-sans-serif, system-ui',
-        color: 'var(--pg-ink-1)',
+        boxShadow: 'var(--pg-graph-shadow-tooltip)',
+        fontFamily: 'var(--pg-font-sans)',
+        color: 'var(--pg-graph-ink-1)',
       }}
       role="dialog"
       aria-label={`Edge details: ${typeConfig.label}`}
@@ -277,7 +330,7 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'var(--pg-ink-3)',
+            color: 'var(--pg-graph-ink-3)',
             cursor: 'pointer',
             padding: 4,
             lineHeight: 1,
@@ -294,7 +347,7 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
         {sourceNode && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '11px', color: 'var(--pg-ink-3)' }}>from</span>
+            <span style={{ fontSize: '11px', color: 'var(--pg-graph-ink-3)' }}>from</span>
             <span style={{ fontWeight: '500', fontSize: '12px' }}>{sourceNode.label}</span>
             <span className="chip" style={{ fontSize: '9px' }}>{sourceNode.type}</span>
           </div>
@@ -305,7 +358,7 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
         </svg>
         {targetNode && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '11px', color: 'var(--pg-ink-3)' }}>to</span>
+            <span style={{ fontSize: '11px', color: 'var(--pg-graph-ink-3)' }}>to</span>
             <span style={{ fontWeight: '500', fontSize: '12px' }}>{targetNode.label}</span>
             <span className="chip" style={{ fontSize: '9px' }}>{targetNode.type}</span>
           </div>
@@ -314,13 +367,13 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
 
       {edge.metadata && Object.keys(edge.metadata).length > 0 && (
         <details>
-          <summary style={{ cursor: 'pointer', fontSize: '11px', color: 'var(--pg-ink-3)', marginBottom: 8 }}>
+          <summary style={{ cursor: 'pointer', fontSize: '11px', color: 'var(--pg-graph-ink-3)', marginBottom: 8 }}>
             Metadata
           </summary>
-          <dl style={{ margin: 0, fontSize: '10px', color: 'var(--pg-ink-2)' }}>
+          <dl style={{ margin: 0, fontSize: '10px', color: 'var(--pg-graph-ink-2)' }}>
             {Object.entries(edge.metadata).map(([key, value]) => (
               <div key={key} style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-                <dt style={{ color: 'var(--pg-ink-3)', minWidth: 80 }}>{key}:</dt>
+                <dt style={{ color: 'var(--pg-graph-ink-3)', minWidth: 80 }}>{key}:</dt>
                 <dd style={{ margin: 0, wordBreak: 'break-all' }}>{String(value)}</dd>
               </div>
             ))}
@@ -328,7 +381,7 @@ export const GraphEdgeTooltip = memo(function GraphEdgeTooltip({
         </details>
       )}
 
-      <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--pg-hairline)', fontSize: '10px', color: 'var(--pg-ink-3)' }}>
+      <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--pg-graph-hairline)', fontSize: '10px', color: 'var(--pg-graph-ink-3)' }}>
         Weight: {edge.weight} · ID: {edge.id.slice(0, 8)}...
       </div>
     </div>

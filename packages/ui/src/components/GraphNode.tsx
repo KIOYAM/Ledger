@@ -8,6 +8,8 @@
  * 
  * Types: task, file, commit, milestone, proof, symbol, module, web_page, web_dependency
  * States: default, hover, selected, dimmed
+ * 
+ * Uses @pulsegraph/tokens 3-layer design token system
  */
 
 import React, { memo, useMemo, type SVGProps } from 'react';
@@ -32,7 +34,7 @@ interface GraphNodeProps {
   className?: string;
 }
 
-/** Variant-specific configurations */
+/** Variant-specific configurations using design tokens */
 const VARIANT_CONFIG: Record<NodeVariant, {
   radius: { small: number; medium: number; large: number };
   fontSize: { small: string; medium: string; large: string };
@@ -75,25 +77,25 @@ const VARIANT_CONFIG: Record<NodeVariant, {
   },
 };
 
-/** Node type color mapping */
+/** Node type color mapping - using CSS custom properties from design tokens */
 const NODE_TYPE_CONFIG: Record<GraphNodeType, { bg: string; border: string; text: string; icon: string }> = {
-  task: { bg: '#1e3a5f', border: '#3b82f6', text: '#93c5fd', icon: '▣' },
-  file: { bg: '#1e4228', border: '#22c55e', text: '#86efac', icon: '📄' },
-  commit: { bg: '#3f2e1e', border: '#f59e0b', text: '#fde047', icon: '⌁' },
-  milestone: { bg: '#2d1b4e', border: '#a855f7', text: '#d8b4fe', icon: '◇' },
-  proof: { bg: '#1e3a2f', border: '#10b981', text: '#6ee7b7', icon: '✓' },
-  symbol: { bg: '#1e2a4a', border: '#6366f1', text: '#a5b4fc', icon: 'ƒ' },
-  module: { bg: '#1a3a2e', border: '#14b8a6', text: '#5eead4', icon: '◈' },
-  web_page: { bg: '#3a1e3a', border: '#ec4899', text: '#f9a8d4', icon: '🌐' },
-  web_dependency: { bg: '#2a1e3a', border: '#f43f5e', text: '#fda4af', icon: '🔗' },
+  task: { bg: 'var(--pg-node-task)', border: 'var(--pg-node-task)', text: 'var(--pg-node-task)', icon: '▣' },
+  file: { bg: 'var(--pg-node-file)', border: 'var(--pg-node-file)', text: 'var(--pg-node-file)', icon: '📄' },
+  commit: { bg: 'var(--pg-node-commit)', border: 'var(--pg-node-commit)', text: 'var(--pg-node-commit)', icon: '⌁' },
+  milestone: { bg: 'var(--pg-node-milestone)', border: 'var(--pg-node-milestone)', text: 'var(--pg-node-milestone)', icon: '◇' },
+  proof: { bg: 'var(--pg-node-proof)', border: 'var(--pg-node-proof)', text: 'var(--pg-node-proof)', icon: '✓' },
+  symbol: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: 'ƒ' },
+  module: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '◈' },
+  web_page: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '🌐' },
+  web_dependency: { bg: 'var(--pg-node-default)', border: 'var(--pg-node-default)', text: 'var(--pg-node-default)', icon: '🔗' },
 };
 
-/** Status indicator colors */
+/** Status indicator colors - using semantic tokens */
 const STATUS_COLORS: Record<TaskStatus, string> = {
-  pending: '#fbbf24',
-  in_progress: '#3b82f6',
-  awaiting_proof: '#f97316',
-  completed: '#22c55e',
+  pending: 'var(--pg-graph-warn)',
+  in_progress: 'var(--pg-graph-info)',
+  awaiting_proof: 'var(--pg-graph-attention)',
+  completed: 'var(--pg-graph-ok)',
 };
 
 export const GraphNode = memo(function GraphNode({
@@ -196,7 +198,7 @@ export const GraphNode = memo(function GraphNode({
         <circle
           r={radius + 4 / viewportZoom}
           fill="none"
-          stroke="var(--pg-accent)"
+          stroke="var(--pg-graph-accent)"
           strokeWidth={2 / viewportZoom}
           strokeDasharray="4 4"
           style={{ pointerEvents: 'none' }}
@@ -211,11 +213,11 @@ export const GraphNode = memo(function GraphNode({
           dominantBaseline="hanging"
           fontSize={fontSize}
           fontWeight={state === 'selected' ? '600' : '500'}
-          fill="var(--pg-ink-1)"
+          fill="var(--pg-graph-ink-1)"
           style={{
             pointerEvents: 'none',
             userSelect: 'none',
-            fontFamily: 'Instrument Sans, ui-sans-serif, system-ui',
+            fontFamily: 'var(--pg-font-sans)',
             maxWidth: 140 * viewportZoom,
           }}
         >
@@ -232,16 +234,16 @@ export const GraphNode = memo(function GraphNode({
           style={{ pointerEvents: 'none' }}
         >
           <div style={{
-            background: 'var(--pg-panel-raised)',
-            border: '1px solid var(--pg-hairline)',
+            background: 'var(--pg-graph-panel-raised)',
+            border: '1px solid var(--pg-graph-hairline)',
             borderRadius: 6,
             padding: '4px 8px',
             fontSize: '10px',
-            color: 'var(--pg-ink-2)',
+            color: 'var(--pg-graph-ink-2)',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            boxShadow: 'var(--pg-graph-shadow-tooltip)',
           }}>
             {node.detail}
           </div>
@@ -274,15 +276,15 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
         left: position.x + 16,
         top: position.y + 16,
         zIndex: 1000,
-        background: 'var(--pg-panel-raised)',
-        border: '1px solid var(--pg-hairline)',
-        borderRadius: 10,
-        padding: 16,
+        background: 'var(--pg-graph-tooltip-bg)',
+        border: '1px solid var(--pg-graph-hairline)',
+        borderRadius: 'var(--pg-graph-radius-tooltip)',
+        padding: 'var(--pg-graph-tooltip-padding)',
         minWidth: 280,
         maxWidth: 400,
-        boxShadow: '0 12px 40px -12px rgba(0,0,0,0.5)',
-        fontFamily: 'Instrument Sans, ui-sans-serif, system-ui',
-        color: 'var(--pg-ink-1)',
+        boxShadow: 'var(--pg-graph-shadow-tooltip)',
+        fontFamily: 'var(--pg-font-sans)',
+        color: 'var(--pg-graph-ink-1)',
       }}
       role="dialog"
       aria-label={`Node details: ${node.label}`}
@@ -302,7 +304,7 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
           {typeConfig.icon}
         </div>
         <div style={{ flex: 1 }}>
-          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: 'var(--pg-ink-1)' }}>
+          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: 'var(--pg-graph-ink-1)' }}>
             {node.label}
           </h3>
           <span className="chip" style={{ marginTop: 4 }}>
@@ -316,7 +318,7 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'var(--pg-ink-3)',
+            color: 'var(--pg-graph-ink-3)',
             cursor: 'pointer',
             padding: 4,
             lineHeight: 1,
@@ -330,19 +332,19 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
         </button>
       </div>
 
-      <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--pg-ink-2)', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--pg-graph-ink-2)', lineHeight: 1.5 }}>
         {node.detail}
       </p>
 
       {node.metadata && Object.keys(node.metadata).length > 0 && (
         <details style={{ marginBottom: 12 }}>
-          <summary style={{ cursor: 'pointer', fontSize: '11px', color: 'var(--pg-ink-3)', marginBottom: 8 }}>
+          <summary style={{ cursor: 'pointer', fontSize: '11px', color: 'var(--pg-graph-ink-3)', marginBottom: 8 }}>
             Metadata
           </summary>
-          <dl style={{ margin: 0, fontSize: '10px', color: 'var(--pg-ink-2)' }}>
+          <dl style={{ margin: 0, fontSize: '10px', color: 'var(--pg-graph-ink-2)' }}>
             {Object.entries(node.metadata).map(([key, value]) => (
               <div key={key} style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-                <dt style={{ color: 'var(--pg-ink-3)', minWidth: 80 }}>{key}:</dt>
+                <dt style={{ color: 'var(--pg-graph-ink-3)', minWidth: 80 }}>{key}:</dt>
                 <dd style={{ margin: 0, wordBreak: 'break-all' }}>{String(value)}</dd>
               </div>
             ))}
@@ -355,15 +357,15 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
         if (!Array.isArray(filesTouched) || filesTouched.length === 0) return null;
         return (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: '11px', color: 'var(--pg-ink-3)', marginBottom: 4 }}>
+            <div style={{ fontSize: '11px', color: 'var(--pg-graph-ink-3)', marginBottom: 4 }}>
               Files Touched ({filesTouched.length})
             </div>
-            <ul style={{ margin: 0, paddingLeft: 16, fontSize: '10px', color: 'var(--pg-ink-2)' }}>
+            <ul style={{ margin: 0, paddingLeft: 16, fontSize: '10px', color: 'var(--pg-graph-ink-2)' }}>
               {filesTouched.slice(0, 5).map((file, i) => (
                 <li key={i} style={{ marginBottom: 2 }}>{String(file)}</li>
               ))}
               {filesTouched.length > 5 && (
-                <li style={{ color: 'var(--pg-ink-3)' }}>+{filesTouched.length - 5} more</li>
+                <li style={{ color: 'var(--pg-graph-ink-3)' }}>+{filesTouched.length - 5} more</li>
               )}
             </ul>
           </div>
@@ -375,7 +377,7 @@ export const GraphNodeTooltip = memo(function GraphNodeTooltip({
         if (!Array.isArray(impactAreas) || impactAreas.length === 0) return null;
         return (
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--pg-ink-3)', marginBottom: 4 }}>
+            <div style={{ fontSize: '11px', color: 'var(--pg-graph-ink-3)', marginBottom: 4 }}>
               Impact Areas
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
