@@ -88,6 +88,10 @@ export const EventTypeSchema = z.enum([
   'TASK_PROOF_REJECTED',
   'TASK_MILESTONES_UPDATED',
   'BASELINE_BOOTSTRAPPED',
+  'GRAPH_ANALYZED',
+  'GRAPH_SCANNED',
+  'GRAPH_REVERSE_ENGINEERED',
+  'GRAPH_WEB_ANALYZED',
 ]);
 export type EventType = z.infer<typeof EventTypeSchema>;
 
@@ -175,6 +179,21 @@ export const TaskNodeSchema = z.object({
   timestamps: TimestampsSchema,
   proof: ProofSchema.optional(),
   parentNodeId: z.string().uuid().optional(),
+  /** Complexity rating 1-5, where 1 = trivial, 5 = highly complex. */
+  complexity: z.number().int().min(1).max(5).optional(),
+  /** Cumulative time spent on this task in milliseconds (across pauses/resumes). */
+  totalTimeSpentMs: z.number().int().optional(),
+  /** Token usage for this task: input, output, cache, and total. */
+  tokenUsage: z
+    .object({
+      inputTokens: z.number().int().default(0),
+      outputTokens: z.number().int().default(0),
+      cacheTokens: z.number().int().default(0),
+      totalTokens: z.number().int().default(0),
+    })
+    .optional(),
+  /** Explicit priority for this task. Overrides category-based defaults if set. */
+  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).optional(),
 });
 export type TaskNode = z.infer<typeof TaskNodeSchema>;
 
@@ -295,6 +314,66 @@ export const BaselineBootstrappedEventSchema = z.object({
   payload: BaselineBootstrappedPayloadSchema,
 });
 
+// Graph analysis events
+export const GraphAnalyzedPayloadSchema = z.object({
+  graphVersion: z.number().int(),
+  nodeCount: z.number().int(),
+  edgeCount: z.number().int(),
+  analysisType: z.enum(['full', 'incremental', 'reverse_engineer', 'web']),
+  durationMs: z.number().int(),
+});
+
+export const GraphScannedPayloadSchema = z.object({
+  filesScanned: z.number().int(),
+  symbolsExtracted: z.number().int(),
+  relationsFound: z.number().int(),
+  nodesCreated: z.number().int(),
+  edgesCreated: z.number().int(),
+  warnings: z.array(z.string()).default([]),
+});
+
+export const GraphReverseEngineeredPayloadSchema = z.object({
+  filesScanned: z.number().int(),
+  symbolsExtracted: z.number().int(),
+  relationsFound: z.number().int(),
+  nodesCreated: z.number().int(),
+  edgesCreated: z.number().int(),
+  warnings: z.array(z.string()).default([]),
+});
+
+export const GraphWebAnalyzedPayloadSchema = z.object({
+  urlsAnalyzed: z.number().int(),
+  dependenciesFound: z.number().int(),
+  nodesCreated: z.number().int(),
+  edgesCreated: z.number().int(),
+  technologiesDetected: z.number().int(),
+  warnings: z.array(z.string()).default([]),
+});
+
+export const GraphAnalyzedEventSchema = z.object({
+  ...eventBase,
+  type: z.literal('GRAPH_ANALYZED'),
+  payload: GraphAnalyzedPayloadSchema,
+});
+
+export const GraphScannedEventSchema = z.object({
+  ...eventBase,
+  type: z.literal('GRAPH_SCANNED'),
+  payload: GraphScannedPayloadSchema,
+});
+
+export const GraphReverseEngineeredEventSchema = z.object({
+  ...eventBase,
+  type: z.literal('GRAPH_REVERSE_ENGINEERED'),
+  payload: GraphReverseEngineeredPayloadSchema,
+});
+
+export const GraphWebAnalyzedEventSchema = z.object({
+  ...eventBase,
+  type: z.literal('GRAPH_WEB_ANALYZED'),
+  payload: GraphWebAnalyzedPayloadSchema,
+});
+
 export const TaskMilestonesUpdatedPayloadSchema = z.object({
   nodeId: z.string().uuid(),
   milestones: z.array(
@@ -322,9 +401,173 @@ export const EventSchema = z.discriminatedUnion('type', [
   TaskProofRejectedEventSchema,
   TaskMilestonesUpdatedEventSchema,
   BaselineBootstrappedEventSchema,
+  GraphAnalyzedEventSchema,
+  GraphScannedEventSchema,
+  GraphReverseEngineeredEventSchema,
+  GraphWebAnalyzedEventSchema,
 ]);
 export type PulseGraphEvent = z.infer<typeof EventSchema>;
 export type PulseGraphEventType = PulseGraphEvent['type'];
+
+// ============================================================================
+// Knowledge Graph types (for Graphify-style engine)
+// ============================================================================
+
+export const KnowledgeNodeTypeSchema = z.enum([
+  'task',
+  'file',
+  'commit',
+  'milestone',
+  'proof',
+  'symbol',
+  'module',
+  'web_page',
+  'web_dependency',
+]);
+export type KnowledgeNodeType = z.infer<typeof KnowledgeNodeTypeSchema>;
+
+export const KnowledgeEdgeTypeSchema = z.enum([
+  'leads_to',
+  'fixes',
+  'depends_on',
+  'impacts',
+  'suggested_next',
+  'imports',
+  'exports',
+  'calls',
+  'extends',
+  'references',
+  'contains',
+]);
+export type KnowledgeEdgeType = z.infer<typeof KnowledgeEdgeTypeSchema>;
+
+export const KnowledgeNodeSchema = z.object({
+  id: z.string(),
+  type: KnowledgeNodeTypeSchema,
+  label: z.string(),
+  detail: z.string(),
+  category: TaskCategorySchema.optional(),
+  status: TaskStatusSchema.optional(),
+  metadata: z.record(z.unknown()).default({}),
+  position: z.object({ x: z.number(), y: z.number() }).optional(),
+  contentHash: z.string().optional(),
+});
+export type KnowledgeNode = z.infer<typeof KnowledgeNodeSchema>;
+
+export const KnowledgeEdgeSchema = z.object({
+  id: z.string(),
+  source: z.string(),
+  target: z.string(),
+  type: KnowledgeEdgeTypeSchema,
+  relation: EdgeRelationSchema.optional(),
+  label: z.string().optional(),
+  weight: z.number().default(1),
+  metadata: z.record(z.unknown()).default({}),
+});
+export type KnowledgeEdge = z.infer<typeof KnowledgeEdgeSchema>;
+
+export const KnowledgeGraphSchema = z.object({
+  nodes: z.array(KnowledgeNodeSchema),
+  edges: z.array(KnowledgeEdgeSchema),
+  metadata: z.object({
+    projectName: z.string(),
+    projectRoot: z.string(),
+    nodeCount: z.number().int(),
+    edgeCount: z.number().int(),
+    generatedAt: z.string(),
+    version: z.number().int(),
+  }),
+});
+export type KnowledgeGraph = z.infer<typeof KnowledgeGraphSchema>;
+
+// Graph analysis input schemas
+export const GraphAnalyzeInputSchema = z.object({
+  projectRoot: z.string().optional(),
+  includeFileNodes: z.boolean().default(true),
+  includeSymbolNodes: z.boolean().default(false),
+  includeWebNodes: z.boolean().default(false),
+  maxNodes: z.number().int().positive().default(5000),
+  layout: z.enum(['force', 'hierarchical', 'circular', 'cluster']).default('cluster'),
+});
+export type GraphAnalyzeInput = z.infer<typeof GraphAnalyzeInputSchema>;
+
+export const GraphScanInputSchema = z.object({
+  projectPath: z.string(),
+  maxFiles: z.number().int().positive().default(5000),
+  maxDepth: z.number().int().positive().default(20),
+  includeTests: z.boolean().default(true),
+  includeConfig: z.boolean().default(true),
+  includeDocs: z.boolean().default(true),
+});
+export type GraphScanInput = z.infer<typeof GraphScanInputSchema>;
+
+export const GraphReverseEngineerInputSchema = z.object({
+  projectRoot: z.string(),
+  maxFiles: z.number().int().positive().default(5000),
+  includeSymbolNodes: z.boolean().default(true),
+});
+export type GraphReverseEngineerInput = z.infer<typeof GraphReverseEngineerInputSchema>;
+
+export const GraphWebAnalyzeInputSchema = z.object({
+  url: z.string().url(),
+  maxDepth: z.number().int().min(0).max(5).default(2),
+  maxPages: z.number().int().positive().default(50),
+  followExternalLinks: z.boolean().default(false),
+  respectRobotsTxt: z.boolean().default(true),
+  rateLimitMs: z.number().int().positive().default(1000),
+});
+export type GraphWebAnalyzeInput = z.infer<typeof GraphWebAnalyzeInputSchema>;
+
+export const GraphFilterInputSchema = z.object({
+  nodeTypes: z.array(KnowledgeNodeTypeSchema).optional(),
+  statuses: z.array(TaskStatusSchema).optional(),
+  categories: z.array(TaskCategorySchema).optional(),
+  searchQuery: z.string().optional(),
+  maxNodes: z.number().int().positive().default(10000),
+});
+export type GraphFilterInput = z.infer<typeof GraphFilterInputSchema>;
+
+export const GraphBuildOptionsSchema = z.object({
+  projectRoot: z.string().optional(),
+  includeFileNodes: z.boolean().default(true),
+  includeSymbolNodes: z.boolean().default(false),
+  includeWebNodes: z.boolean().default(false),
+  maxNodes: z.number().int().positive().default(5000),
+  layout: z.enum(['force', 'hierarchical', 'circular', 'cluster']).default('cluster'),
+});
+export type GraphBuildOptions = {
+  projectRoot?: string;
+  includeFileNodes: boolean;
+  includeSymbolNodes: boolean;
+  includeWebNodes: boolean;
+  maxNodes: number;
+  layout: 'force' | 'hierarchical' | 'circular' | 'cluster';
+};
+
+export interface ReverseEngineerResult {
+  graph: KnowledgeGraph;
+  events: PulseGraphEvent[];
+  stats: {
+    filesScanned: number;
+    symbolsExtracted: number;
+    relationsFound: number;
+    nodesCreated: number;
+    edgesCreated: number;
+  };
+  warnings: string[];
+}
+
+export interface WebAnalyzeResult {
+  graph: KnowledgeGraph;
+  events: PulseGraphEvent[];
+  stats: {
+    urlsAnalyzed: number;
+    dependenciesFound: number;
+    nodesCreated: number;
+    edgesCreated: number;
+  };
+  warnings: string[];
+}
 
 // ============================================================================
 // MCP tool input schemas
@@ -345,6 +588,20 @@ export const StartTaskInputSchema = z.object({
   affectedModules: z.array(z.string().max(500)).default([]),
   /** Optional plan: naming the steps up front is what makes progress countable. */
   milestones: z.array(MilestoneInputSchema).max(50).default([]),
+  /** Optional 1-5 complexity rating for this task. */
+  complexity: z.number().int().min(1).max(5).optional(),
+  /** Optional cumulative time spent in ms across pauses/resumes. */
+  totalTimeSpentMs: z.number().int().optional(),
+  /** Optional token usage for this task session. */
+  tokenUsage: z
+    .object({
+      inputTokens: z.number().int().default(0),
+      outputTokens: z.number().int().default(0),
+      cacheTokens: z.number().int().default(0),
+    })
+    .optional(),
+  /** Optional explicit priority. */
+  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']).optional(),
 });
 export type StartTaskInput = z.infer<typeof StartTaskInputSchema>;
 
@@ -364,6 +621,14 @@ export const CompleteTaskInputSchema = z.object({
   suggestedNextTasks: z.array(SuggestedTaskSchema).default([]),
   /** Final milestone state. Omitted milestones are marked done on completion. */
   milestones: z.array(MilestoneInputSchema).max(50).optional(),
+  /** Token usage from the just-completed work session (accumulated into the task node). */
+  tokenUsage: z
+    .object({
+      inputTokens: z.number().int().default(0),
+      outputTokens: z.number().int().default(0),
+      cacheTokens: z.number().int().default(0),
+    })
+    .optional(),
   proof: z.unknown().optional(),
 });
 export type CompleteTaskInput = z.infer<typeof CompleteTaskInputSchema>;

@@ -51,6 +51,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Graph-specific tokens — Knowledge Node Engine */
+@import '../../tokens/src/graph-tokens.css';
+
 /* Surface variants. Only neutrals change: category and status hues encode
    data, so they must mean the same thing in every theme. */
 :root {

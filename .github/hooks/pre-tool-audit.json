@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "cat >> .copilot-tool-audit.jsonl",
+        "powershell": "$payload = [Console]::In.ReadToEnd(); [System.IO.File]::AppendAllText('.copilot-tool-audit.jsonl', $payload.TrimEnd() + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))",
+        "cwd": ".",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

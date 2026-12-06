@@ -25,6 +25,11 @@ describe('MCP tool surface', () => {
       [
         'complete_task',
         'get_project_context',
+        'graph_analyze',
+        'graph_filter',
+        'graph_reverse_engineer',
+        'graph_scan',
+        'graph_web_analyze',
         'query_impact',
         'scan_existing_project',
         'seed_baseline_graph',

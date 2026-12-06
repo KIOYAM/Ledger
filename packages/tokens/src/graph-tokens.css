@@ -1,0 +1,259 @@
+/* Graph-specific CSS variables — maps semantic tokens to CSS custom properties */
+/* Import this in index.css or your global styles */
+
+:root {
+  /* ── Graph Surface Tokens ── */
+  --pg-graph-canvas: var(--pg-canvas);
+  --pg-graph-panel: var(--pg-panel);
+  --pg-graph-panel-raised: var(--pg-panel-raised);
+  --pg-graph-inset: var(--pg-inset);
+  --pg-graph-minimap-bg: var(--pg-panel);
+  --pg-graph-tooltip-bg: var(--pg-panel-raised);
+
+  /* ── Graph Border Tokens ── */
+  --pg-graph-hairline: var(--pg-hairline);
+  --pg-graph-hairline-strong: var(--pg-hairline-strong);
+  --pg-graph-focus: var(--pg-accent);
+  --pg-graph-selection: var(--pg-accent);
+
+  /* ── Graph Text Tokens ── */
+  --pg-graph-ink-1: var(--pg-ink-1);
+  --pg-graph-ink-2: var(--pg-ink-2);
+  --pg-graph-ink-3: var(--pg-ink-3);
+  --pg-graph-accent: var(--pg-accent);
+
+  /* ── Graph Status Tokens ── */
+  --pg-graph-ok: var(--pg-ok);
+  --pg-graph-warn: var(--pg-warn);
+  --pg-graph-danger: var(--pg-danger);
+  --pg-graph-attention: var(--pg-attention);
+
+  /* ── Graph Node Type Colors (Categorical — fixed across themes) ── */
+  --pg-node-task: #38bdf8;
+  --pg-node-file: #34d399;
+  --pg-node-commit: #fbbf24;
+  --pg-node-milestone: #a78bfa;
+  --pg-node-proof: #f97316;
+  --pg-node-default: #71717a;
+
+  /* ── Graph Node Border Tokens ── */
+  --pg-node-border: var(--pg-hairline);
+  --pg-node-border-selected: var(--pg-accent);
+  --pg-node-border-hover: var(--pg-accent);
+
+  /* ── Graph Edge Tokens ── */
+  --pg-edge-default: #52525b;
+  --pg-edge-muted: #71717a;
+  --pg-edge-highlighted: var(--pg-accent);
+  --pg-edge-leads_to: #38bdf8;
+  --pg-edge-fixes: #34d399;
+  --pg-edge-depends_on: #a78bfa;
+  --pg-edge-impacts: #ef4444;
+  --pg-edge-suggested_next: #38bdf8;
+
+  /* ── Graph Spacing Tokens ── */
+  --pg-graph-sidebar-width: 280px;
+  --pg-graph-minimap-width: 200px;
+  --pg-graph-detail-width: 320px;
+  --pg-graph-header-height: 48px;
+  --pg-graph-toolbar-height: 40px;
+
+  /* ── Graph Radius Tokens ── */
+  --pg-graph-radius-node: 8px;
+  --pg-graph-radius-chip: 9999px;
+  --pg-graph-radius-panel: 12px;
+  --pg-graph-radius-tooltip: 8px;
+  --pg-graph-radius-button: 4px;
+
+  /* ── Graph Shadow Tokens ── */
+  --pg-graph-shadow-node: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --pg-graph-shadow-node-hover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --pg-graph-shadow-node-selected: 0 0 0 1px var(--pg-accent) / 25%, 0 12px 40px -12px var(--pg-accent) / 35%;
+  --pg-graph-shadow-panel: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --pg-graph-shadow-tooltip: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
+  /* ── Graph Motion Tokens ── */
+  --pg-graph-duration-fast: 120ms;
+  --pg-graph-duration-base: 200ms;
+  --pg-graph-duration-slow: 320ms;
+  --pg-graph-duration-layout: 400ms;
+  --pg-graph-easing-craft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pg-graph-easing-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --pg-graph-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ── Graph Node Sizing ── */
+  --pg-node-size-sm: 28px;
+  --pg-node-size-md: 36px;
+  --pg-node-size-lg: 44px;
+  --pg-node-label-max-width: 120px;
+  --pg-node-label-font-size: 12px;
+  --pg-node-label-font-weight: 500;
+  --pg-node-border-width: 1px;
+
+  /* ── Graph Edge Sizing ── */
+  --pg-edge-stroke-width: 1.5px;
+  --pg-edge-stroke-width-highlighted: 2.5px;
+  --pg-edge-arrow-size: 8px;
+  --pg-edge-curve-tension: 0.15;
+  --pg-edge-label-font-size: 10px;
+  --pg-edge-label-font-weight: 500;
+  --pg-edge-label-transform: uppercase;
+  --pg-edge-label-tracking: 0.05em;
+
+  /* ── Graph FilterBar Variants ── */
+  /* Dashboard variant: subtle tint, compact, sidebar */
+  --pg-filter-dashboard-bg: var(--pg-inset);
+  --pg-filter-dashboard-text: var(--pg-ink-2);
+  --pg-filter-dashboard-border: var(--pg-hairline);
+  --pg-filter-dashboard-selected-bg: var(--pg-panel-raised);
+  --pg-filter-dashboard-selected-text: var(--pg-ink-1);
+  --pg-filter-dashboard-selected-border: var(--pg-accent);
+  --pg-filter-dashboard-icon-size: 14px;
+
+  /* Kanban variant: prominent badge, larger touch target, column header */
+  --pg-filter-kanban-bg: transparent;
+  --pg-filter-kanban-text: var(--pg-ink-1);
+  --pg-filter-kanban-border: transparent;
+  --pg-filter-kanban-selected-bg: var(--pg-panel-raised);
+  --pg-filter-kanban-selected-text: var(--pg-ink-1);
+  --pg-filter-kanban-selected-border: var(--pg-accent);
+  --pg-filter-kanban-icon-size: 16px;
+
+  /* Workspace variant: filter chip style, project-level scope */
+  --pg-filter-workspace-bg: var(--pg-panel);
+  --pg-filter-workspace-text: var(--pg-ink-2);
+  --pg-filter-workspace-border: var(--pg-hairline);
+  --pg-filter-workspace-selected-bg: var(--pg-accent-soft);
+  --pg-filter-workspace-selected-text: var(--pg-accent);
+  --pg-filter-workspace-selected-border: transparent;
+  --pg-filter-workspace-icon-size: 12px;
+
+  /* ── Graph Legend ── */
+  --pg-legend-bg: var(--pg-panel);
+  --pg-legend-border: var(--pg-hairline);
+  --pg-legend-radius: 12px;
+  --pg-legend-padding: 12px;
+  --pg-legend-item-gap: 8px;
+  --pg-legend-icon-size: 12px;
+  --pg-legend-label-font-size: 11px;
+  --pg-legend-label-font-weight: 500;
+  --pg-legend-label-color: var(--pg-ink-2);
+
+  /* ── Graph Tooltip ── */
+  --pg-tooltip-bg: var(--pg-panel-raised);
+  --pg-tooltip-border: var(--pg-hairline);
+  --pg-tooltip-radius: 8px;
+  --pg-tooltip-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --pg-tooltip-padding: 8px;
+  --pg-tooltip-title-font-size: 12px;
+  --pg-tooltip-title-font-weight: 600;
+  --pg-tooltip-title-color: var(--pg-ink-1);
+  --pg-tooltip-body-font-size: 11px;
+  --pg-tooltip-body-color: var(--pg-ink-2);
+  --pg-tooltip-meta-font-size: 10px;
+  --pg-tooltip-meta-color: var(--pg-ink-3);
+  --pg-tooltip-max-width: 280px;
+
+  /* ── Node Detail Panel ── */
+  --pg-detail-width: 320px;
+  --pg-detail-bg: var(--pg-panel);
+  --pg-detail-border: var(--pg-hairline);
+  --pg-detail-radius: 12px;
+  --pg-detail-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --pg-detail-header-padding: 16px;
+  --pg-detail-content-padding: 12px;
+  --pg-detail-title-font-size: 14px;
+  --pg-detail-title-font-weight: 600;
+  --pg-detail-meta-font-size: 11px;
+  --pg-detail-meta-color: var(--pg-ink-3);
+
+  /* ── Z-Index ── */
+  --pg-z-graph-canvas: 0;
+  --pg-z-minimap: 10;
+  --pg-z-toolbar: 20;
+  --pg-z-sidebar: 30;
+  --pg-z-detail-panel: 40;
+  --pg-z-tooltip: 50;
+  --pg-z-modal: 100;
+
+  /* ── Typeset — Typography System (Modular Scale 1.2, base 16px) ── */
+  --pg-font-sans: Instrument Sans, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  --pg-font-mono: JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pg-font-display: Instrument Sans, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+
+  --pg-type-scale-base: 16px;
+  --pg-type-scale-ratio: 1.2;
+
+  --pg-tracking-normal: 0em;
+  --pg-tracking-wide: 0.06em;
+  --pg-tracking-tight: -0.02em;
+  --pg-tracking-tighter: -0.03em;
+  --pg-tracking-tightest: -0.04em;
+
+  --pg-leading-heading-tight: 1.05;
+  --pg-leading-heading: 1.1;
+  --pg-leading-heading-relaxed: 1.15;
+  --pg-leading-body-tight: 1.5;
+  --pg-leading-body: 1.6;
+  --pg-leading-body-relaxed: 1.65;
+  --pg-leading-ui-tight: 1.2;
+  --pg-leading-ui: 1.25;
+  --pg-leading-ui-relaxed: 1.3;
+
+  --pg-weight-regular: 400;
+  --pg-weight-medium: 500;
+  --pg-weight-semibold: 600;
+  --pg-weight-bold: 700;
+
+  --pg-font-features-default: 'liga' 1, 'calt' 1;
+  --pg-font-features-tabular: 'tnum' 1, 'frac' 1;
+}
+
+/* Light mode overrides (daylight/sand) */
+html[data-surface='daylight'],
+html[data-surface='sand'] {
+  --pg-edge-default: #a1a1aa;
+  --pg-edge-muted: #d4d4d8;
+  --pg-graph-canvas: var(--pg-canvas);
+  --pg-graph-panel: var(--pg-panel);
+  --pg-graph-panel-raised: var(--pg-panel-raised);
+  --pg-graph-inset: var(--pg-inset);
+  --pg-graph-minimap-bg: var(--pg-panel);
+  --pg-graph-tooltip-bg: var(--pg-panel-raised);
+  --pg-graph-hairline: var(--pg-hairline);
+  --pg-graph-hairline-strong: var(--pg-hairline-strong);
+}
+
+/* Dark mode overrides (midnight/graphite/deepsea/plum) */
+html[data-surface='midnight'],
+html[data-surface='graphite'],
+html[data-surface='deepsea'],
+html[data-surface='plum'] {
+  --pg-edge-default: #52525b;
+  --pg-edge-muted: #3f3f46;
+  --pg-graph-canvas: var(--pg-canvas);
+  --pg-graph-panel: var(--pg-panel);
+  --pg-graph-panel-raised: var(--pg-panel-raised);
+  --pg-graph-inset: var(--pg-inset);
+  --pg-graph-minimap-bg: var(--pg-panel);
+  --pg-graph-tooltip-bg: var(--pg-panel-raised);
+  --pg-graph-hairline: var(--pg-hairline);
+  --pg-graph-hairline-strong: var(--pg-hairline-strong);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pg-graph-duration-fast: 0.01ms;
+    --pg-graph-duration-base: 0.01ms;
+    --pg-graph-duration-slow: 0.01ms;
+    --pg-graph-duration-layout: 0.01ms;
+  }
+}
+
+[data-motion='reduced'] {
+  --pg-graph-duration-fast: 0.01ms;
+  --pg-graph-duration-base: 0.01ms;
+  --pg-graph-duration-slow: 0.01ms;
+  --pg-graph-duration-layout: 0.01ms;
+}

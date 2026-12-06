@@ -10,6 +10,95 @@ export type TaskOrigin = 'live_agent' | 'bootstrapped_history' | 'ai_suggestion'
 export type ProofType = 'test_output' | 'build_log' | 'git_commit' | 'diff_summary' | 'manual_check';
 export type EdgeRelation = 'leads_to' | 'fixes' | 'depends_on' | 'impacts' | 'suggested_next';
 
+// Knowledge Graph types (for Graphify-style engine)
+export type GraphNodeType = 
+  | 'task' 
+  | 'file' 
+  | 'commit' 
+  | 'milestone' 
+  | 'proof' 
+  | 'symbol' 
+  | 'module' 
+  | 'web_page' 
+  | 'web_dependency';
+
+export type GraphEdgeType = 
+  | 'leads_to' 
+  | 'fixes' 
+  | 'depends_on' 
+  | 'impacts' 
+  | 'suggested_next' 
+  | 'imports' 
+  | 'exports' 
+  | 'calls' 
+  | 'extends' 
+  | 'references' 
+  | 'contains';
+
+export interface KnowledgeNode {
+  id: string;
+  type: GraphNodeType;
+  label: string;
+  detail: string;
+  category?: TaskCategory;
+  status?: TaskStatus;
+  metadata: Record<string, unknown>;
+  position?: { x: number; y: number };
+  contentHash?: string;
+}
+
+export interface KnowledgeEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: GraphEdgeType;
+  relation?: EdgeRelation;
+  label?: string;
+  weight: number;
+  metadata: Record<string, unknown>;
+}
+
+export interface KnowledgeGraph {
+  nodes: Map<string, KnowledgeNode>;
+  edges: Map<string, KnowledgeEdge>;
+  metadata: {
+    projectName: string;
+    projectRoot: string;
+    nodeCount: number;
+    edgeCount: number;
+    generatedAt: string;
+    version: number;
+  };
+}
+
+export interface Viewport {
+  x: number;
+  y: number;
+  zoom: number;
+  width: number;
+  height: number;
+}
+
+export interface GraphFilterState {
+  nodeTypes: GraphNodeType[];
+  statuses: TaskStatus[];
+  categories: TaskCategory[];
+  searchQuery: string;
+  maxNodes: number;
+  showEdges: boolean;
+  edgeTypes: GraphEdgeType[];
+}
+
+export const DEFAULT_FILTER_STATE: GraphFilterState = {
+  nodeTypes: [],
+  statuses: [],
+  categories: [],
+  searchQuery: '',
+  maxNodes: 10000,
+  showEdges: true,
+  edgeTypes: [],
+};
+
 export interface Proof {
   verified: boolean;
   proofType: ProofType;

@@ -5,8 +5,16 @@ import {
   type ProjectMetadata,
   type PulseGraphEvent,
   type TaskNode,
+  type KnowledgeNode,
+  type KnowledgeEdge,
+  type KnowledgeGraph,
 } from './schemas.js';
 import { isoNow } from './util.js';
+
+export function elapsedMs(a: string | undefined, b: string | undefined): number {
+  if (!a || !b) return 0;
+  return Math.abs(new Date(b).getTime() - new Date(a).getTime());
+}
 
 export function emptyGraph(projectRoot: string, projectName?: string): GraphState {
   const project: ProjectMetadata = {
@@ -43,7 +51,21 @@ export function applyEvent(graph: GraphState, event: PulseGraphEvent): GraphStat
 
     case 'TASK_STARTED': {
       const node = event.payload.node;
-      const nodes = upsertNode(graph.nodes, node);
+      const prevNode = graph.nodes.find((n) => n.id === node.id);
+      const timestamps = {
+        ...node.timestamps,
+        startedAt: node.timestamps.startedAt ?? event.timestamp,
+      };
+      // Accumulate cumulative time spent.
+      // On first start, totalTimeSpentMs starts at 0.
+      // On each subsequent start (resume), add elapsed time since the last startedAt.
+      let newTotal = 0;
+      if (prevNode && 'totalTimeSpentMs' in prevNode && prevNode.totalTimeSpentMs !== undefined) {
+        newTotal = prevNode.totalTimeSpentMs;
+      }
+      const elapsed = elapsedMs(prevNode?.timestamps?.startedAt, event.timestamp);
+      newTotal += elapsed;
+      const nodes = upsertNode(graph.nodes, { ...node, timestamps, totalTimeSpentMs: newTotal });
       const edges = event.payload.edge ? upsertEdge(graph.edges, event.payload.edge) : graph.edges;
       return { ...graph, nodes, edges, updatedAt: event.timestamp };
     }
@@ -87,6 +109,17 @@ export function applyEvent(graph: GraphState, event: PulseGraphEvent): GraphStat
         project: event.payload.project,
         nodes: [...event.payload.historicalNodes, ...event.payload.initialPendingNodes],
         edges: [...event.payload.edges],
+        updatedAt: event.timestamp,
+      };
+    }
+
+    // Graph analysis events - these are metadata events that don't modify the graph structure
+    case 'GRAPH_ANALYZED':
+    case 'GRAPH_SCANNED':
+    case 'GRAPH_REVERSE_ENGINEERED':
+    case 'GRAPH_WEB_ANALYZED': {
+      return {
+        ...graph,
         updatedAt: event.timestamp,
       };
     }
@@ -170,6 +203,15 @@ export function replay(projectRoot: string, events: readonly PulseGraphEvent[]):
         for (const edge of event.payload.edges) {
           edgesById.set(edge.id, edge);
         }
+        updatedAt = event.timestamp;
+        break;
+      }
+
+      // Graph analysis events - metadata only, no graph structure changes
+      case 'GRAPH_ANALYZED':
+      case 'GRAPH_SCANNED':
+      case 'GRAPH_REVERSE_ENGINEERED':
+      case 'GRAPH_WEB_ANALYZED': {
         updatedAt = event.timestamp;
         break;
       }

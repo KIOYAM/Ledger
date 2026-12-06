@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulsegraph.dev/design-tokens.json",
+  "version": "1.0.0",
+  "name": "PulseGraph Design Tokens",
+  "description": "3-layer token spine (primitive → semantic → component) for Knowledge Node Engine",
+  "tokenSets": {
+    "primitive": {
+      "description": "Raw values — never used directly in components",
+      "color": {
+        "neutral": {
+          "0": { "value": "#ffffff", "description": "Pure white" },
+          "50": { "value": "#fafafa", "description": "Lightest neutral" },
+          "100": { "value": "#f4f4f5", "description": "Very light neutral" },
+          "200": { "value": "#e4e4e7", "description": "Light neutral" },
+          "300": { "value": "#d4d4d8", "description": "Medium-light neutral" },
+          "400": { "value": "#a1a1aa", "description": "Medium neutral" },
+          "500": { "value": "#71717a", "description": "Base neutral" },
+          "600": { "value": "#52525b", "description": "Medium-dark neutral" },
+          "700": { "value": "#3f3f46", "description": "Dark neutral" },
+          "800": { "value": "#27272a", "description": "Very dark neutral" },
+          "900": { "value": "#18181b", "description": "Darkest neutral" },
+          "950": { "value": "#09090b", "description": "Near black" }
+        },
+        "accent": {
+          "sky": {
+            "50": { "value": "#f0f9ff" },
+            "100": { "value": "#e0f2fe" },
+            "200": { "value": "#bae6fd" },
+            "300": { "value": "#7dd3fc" },
+            "400": { "value": "#38bdf8" },
+            "500": { "value": "#0ea5e9" },
+            "600": { "value": "#0284c7" },
+            "700": { "value": "#0369a1" },
+            "800": { "value": "#075985" },
+            "900": { "value": "#0c4a6e" }
+          },
+          "violet": {
+            "50": { "value": "#faf5ff" },
+            "100": { "value": "#f3e8ff" },
+            "200": { "value": "#e9d5ff" },
+            "300": { "value": "#d8b4fe" },
+            "400": { "value": "#c084fc" },
+            "500": { "value": "#a855f7" },
+            "600": { "value": "#9333ea" },
+            "700": { "value": "#7e22ce" },
+            "800": { "value": "#6b21a8" },
+            "900": { "value": "#581c87" }
+          },
+          "emerald": {
+            "50": { "value": "#f0fdf4" },
+            "100": { "value": "#dcfce7" },
+            "200": { "value": "#bbf7d0" },
+            "300": { "value": "#86efac" },
+            "400": { "value": "#4ade80" },
+            "500": { "value": "#22c55e" },
+            "600": { "value": "#16a34a" },
+            "700": { "value": "#15803d" },
+            "800": { "value": "#166534" },
+            "900": { "value": "#14532d" }
+          },
+          "amber": {
+            "50": { "value": "#fffbeb" },
+            "100": { "value": "#fef3c7" },
+            "200": { "value": "#fde68a" },
+            "300": { "value": "#fcd34d" },
+            "400": { "value": "#fbbf24" },
+            "500": { "value": "#f59e0b" },
+            "600": { "value": "#d97706" },
+            "700": { "value": "#b45309" },
+            "800": { "value": "#92400e" },
+            "900": { "value": "#78350f" }
+          }
+        },
+        "categorical": {
+          "description": "Fixed hues for node types — same in every theme",
+          "task": { "value": "{accent.sky.400}", "description": "Task nodes — blue" },
+          "file": { "value": "{accent.emerald.400}", "description": "File nodes — green" },
+          "commit": { "value": "{accent.amber.400}", "description": "Commit nodes — amber" },
+          "milestone": { "value": "{accent.violet.400}", "description": "Milestone nodes — violet" },
+          "proof": { "value": "#f97316", "description": "Proof artifact nodes — orange" }
+        },
+        "status": {
+          "success": { "value": "{accent.emerald.500}", "description": "Success state" },
+          "warning": { "value": "{accent.amber.500}", "description": "Warning state" },
+          "danger": { "value": "#ef4444", "description": "Danger/error state" },
+          "info": { "value": "{accent.sky.500}", "description": "Info state" }
+        }
+      },
+      "spacing": {
+        "base": { "value": "4px", "description": "Base spacing unit" },
+        "scale": {
+          "0": { "value": "0" },
+          "1": { "value": "{spacing.base}", "description": "4px" },
+          "2": { "value": "calc({spacing.base} * 2)", "description": "8px" },
+          "3": { "value": "calc({spacing.base} * 3)", "description": "12px" },
+          "4": { "value": "calc({spacing.base} * 4)", "description": "16px" },
+          "5": { "value": "calc({spacing.base} * 5)", "description": "20px" },
+          "6": { "value": "calc({spacing.base} * 6)", "description": "24px" },
+          "8": { "value": "calc({spacing.base} * 8)", "description": "32px" },
+          "10": { "value": "calc({spacing.base} * 10)", "description": "40px" },
+          "12": { "value": "calc({spacing.base} * 12)", "description": "48px" },
+          "16": { "value": "calc({spacing.base} * 16)", "description": "64px" }
+        }
+      },
+      "radius": {
+        "none": { "value": "0" },
+        "sm": { "value": "4px", "description": "Small radius — chips, badges" },
+        "md": { "value": "8px", "description": "Medium radius — panels, cards" },
+        "lg": { "value": "12px", "description": "Large radius — modals, drawers" },
+        "xl": { "value": "16px", "description": "Extra large radius" },
+        "full": { "value": "9999px", "description": "Pill/avatar radius" }
+      },
+      "shadow": {
+        "none": { "value": "none" },
+        "xs": { "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)" },
+        "sm": { "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)" },
+        "md": { "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)" },
+        "lg": { "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)" },
+        "xl": { "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)" },
+        "glow": { "value": "0 0 0 1px var(--pg-accent) / 25%, 0 12px 40px -12px var(--pg-accent) / 35%" },
+        "inner": { "value": "inset 0 2px 4px 0 rgb(0 0 0 / 0.05)" }
+      },
+      "motion": {
+        "duration": {
+          "instant": { "value": "0ms" },
+          "fast": { "value": "120ms", "description": "Micro-interactions (hover, focus)" },
+          "base": { "value": "200ms", "description": "Standard transitions (panel open, tooltip)" },
+          "slow": { "value": "320ms", "description": "Complex transitions (layout change, modal)" },
+          "layout": { "value": "400ms", "description": "Graph layout morph (force ↔ hierarchy)" }
+        },
+        "easing": {
+          "linear": { "value": "linear" },
+          "craft": { "value": "cubic-bezier(0.2, 0.8, 0.2, 1)", "description": "Primary easing — calm, confident" },
+          "enter": { "value": "cubic-bezier(0.16, 1, 0.3, 1)", "description": "Entrance animations" },
+          "exit": { "value": "cubic-bezier(0.4, 0, 1, 1)", "description": "Exit animations" }
+        }
+      },
+      "zIndex": {
+        "base": { "value": "0", "description": "Default stacking" },
+        "dropdown": { "value": "100", "description": "Dropdowns, popovers" },
+        "sticky": { "value": "200", "description": "Sticky headers, sidebars" },
+        "modal": { "value": "300", "description": "Modals, dialogs" },
+        "popover": { "value": "400", "description": "Popovers, tooltips" },
+        "toast": { "value": "500", "description": "Toast notifications" },
+        "tooltip": { "value": "600", "description": "Tooltips (highest)" }
+      },
+      "borderWidth": {
+        "none": { "value": "0" },
+        "hairline": { "value": "1px", "description": "Hairline borders" },
+        "thin": { "value": "1px", "description": "Standard borders" },
+        "medium": { "value": "2px", "description": "Focus rings, emphasis" },
+        "thick": { "value": "3px", "description": "Strong emphasis" }
+      }
+    },
+    "semantic": {
+      "description": "Roles — map primitives to purpose, switch per theme/mode",
+      "color": {
+        "surface": {
+          "canvas": { "value": "var(--pg-canvas)", "description": "Full-screen background" },
+          "panel": { "value": "var(--pg-panel)", "description": "Primary panel surface" },
+          "panelRaised": { "value": "var(--pg-panel-raised)", "description": "Elevated panel" },
+          "inset": { "value": "var(--pg-inset)", "description": "Sunken/inset surface" },
+          "overlay": { "value": "var(--pg-scrim)", "description": "Modal/overlay backdrop" }
+        },
+        "border": {
+          "hairline": { "value": "var(--pg-hairline)", "description": "Subtle borders" },
+          "strong": { "value": "var(--pg-hairline-strong)", "description": "Visible borders" },
+          "focus": { "value": "var(--pg-accent)", "description": "Focus ring" },
+          "selection": { "value": "var(--pg-accent)", "description": "Selection ring" }
+        },
+        "text": {
+          "primary": { "value": "var(--pg-ink-1)", "description": "Primary text (headings, important labels)" },
+          "secondary": { "value": "var(--pg-ink-2)", "description": "Secondary text (body, descriptions)" },
+          "muted": { "value": "var(--pg-ink-3)", "description": "Muted text (meta, hints, disabled)" },
+          "inverse": { "value": "var(--pg-canvas)", "description": "Text on accent backgrounds" },
+          "accent": { "value": "var(--pg-accent)", "description": "Accent-colored text (links, counts)" }
+        },
+        "status": {
+          "success": { "value": "var(--pg-ok)", "description": "Success state (text, icons, borders)" },
+          "warning": { "value": "var(--pg-warn)", "description": "Warning state" },
+          "danger": { "value": "var(--pg-danger)", "description": "Danger/error state" },
+          "attention": { "value": "var(--pg-attention)", "description": "Attention/info state" }
+        },
+        "graph": {
+          "node": {
+            "task": { "value": "{primitive.color.categorical.task}", "description": "Task node fill" },
+            "file": { "value": "{primitive.color.categorical.file}", "description": "File node fill" },
+            "commit": { "value": "{primitive.color.categorical.commit}", "description": "Commit node fill" },
+            "milestone": { "value": "{primitive.color.categorical.milestone}", "description": "Milestone node fill" },
+            "proof": { "value": "{primitive.color.categorical.proof}", "description": "Proof node fill" },
+            "default": { "value": "{primitive.color.neutral.500}", "description": "Unknown type fallback" }
+          },
+          "nodeBorder": {
+            "default": { "value": "{semantic.color.border.hairline}", "description": "Node border" },
+            "selected": { "value": "{semantic.color.border.selection}", "description": "Selected node border" },
+            "hover": { "value": "{semantic.color.border.focus}", "description": "Hovered node border" }
+          },
+          "edge": {
+            "default": { "value": "{primitive.color.neutral.600}", "description": "Default edge color" },
+            "muted": { "value": "{primitive.color.neutral.500}", "description": "Muted edge (non-highlighted)" },
+            "highlighted": { "value": "{semantic.color.border.focus}", "description": "Highlighted edge (on node hover)" },
+            "relation": {
+              "leads_to": { "value": "{primitive.color.categorical.task}", "description": "Leads to relation" },
+              "fixes": { "value": "{primitive.color.status.success}", "description": "Fixes relation" },
+              "depends_on": { "value": "{primitive.color.categorical.milestone}", "description": "Depends on relation" },
+              "impacts": { "value": "{primitive.color.status.danger}", "description": "Impacts relation" },
+              "suggested_next": { "value": "{primitive.color.status.info}", "description": "Suggested next relation" }
+            }
+          },
+          "background": {
+            "canvas": { "value": "{semantic.color.surface.canvas}", "description": "Graph canvas background" },
+            "minimap": { "value": "{semantic.color.surface.panel}", "description": "Minimap background" },
+            "tooltip": { "value": "{semantic.color.surface.panelRaised}", "description": "Tooltip background" }
+          }
+        }
+      },
+      "spacing": {
+        "component": {
+          "xs": { "value": "{primitive.spacing.scale.1}", "description": "4px — tight internal spacing" },
+          "sm": { "value": "{primitive.spacing.scale.2}", "description": "8px — standard internal spacing" },
+          "md": { "value": "{primitive.spacing.scale.3}", "description": "12px — comfortable spacing" },
+          "lg": { "value": "{primitive.spacing.scale.4}", "description": "16px — section spacing" },
+          "xl": { "value": "{primitive.spacing.scale.6}", "description": "24px — large section spacing" }
+        },
+        "layout": {
+          "sidebar": { "value": "280px", "description": "Sidebar width" },
+          "minimap": { "value": "200px", "description": "Minimap width" },
+          "detailPanel": { "value": "320px", "description": "Detail panel width" },
+          "header": { "value": "48px", "description": "Top header height" },
+          "toolbar": { "value": "40px", "description": "Toolbar height" }
+        }
+      },
+      "radius": {
+        "component": {
+          "node": { "value": "{primitive.radius.md}", "description": "Node border radius" },
+          "chip": { "value": "{primitive.radius.full}", "description": "Filter chip radius" },
+          "panel": { "value": "{primitive.radius.lg}", "description": "Panel radius" },
+          "tooltip": { "value": "{primitive.radius.md}", "description": "Tooltip radius" },
+          "button": { "value": "{primitive.radius.sm}", "description": "Button radius" }
+        }
+      },
+      "shadow": {
+        "component": {
+          "node": { "value": "{primitive.shadow.sm}", "description": "Node shadow" },
+          "nodeHover": { "value": "{primitive.shadow.md}", "description": "Node hover shadow" },
+          "nodeSelected": { "value": "{primitive.shadow.glow}", "description": "Selected node glow" },
+          "panel": { "value": "{primitive.shadow.lg}", "description": "Panel shadow" },
+          "modal": { "value": "{primitive.shadow.xl}", "description": "Modal shadow" },
+          "tooltip": { "value": "{primitive.shadow.md}", "description": "Tooltip shadow" }
+        }
+      },
+      "motion": {
+        "component": {
+          "nodeEnter": { "duration": "{primitive.motion.duration.fast}", "easing": "{primitive.motion.easing.enter}", "description": "Node entrance stagger" },
+          "nodeExit": { "duration": "{primitive.motion.duration.fast}", "easing": "{primitive.motion.easing.exit}", "description": "Node exit" },
+          "edgeDraw": { "duration": "300ms", "easing": "{primitive.motion.easing.craft}", "description": "Edge stroke draw" },
+          "layoutMorph": { "duration": "{primitive.motion.duration.layout}", "easing": "{primitive.motion.easing.craft}", "description": "Force ↔ hierarchy morph" },
+          "tooltip": { "duration": "150ms", "easing": "{primitive.motion.easing.craft}", "delay": "150ms", "description": "Tooltip show/hide" },
+          "panel": { "duration": "{primitive.motion.duration.base}", "easing": "{primitive.motion.easing.craft}", "description": "Panel slide/fade" }
+        }
+      }
+    },
+    "component": {
+      "description": "Component-specific tokens — map semantics to component props",
+      "GraphCanvas": {
+        "background": { "value": "{semantic.color.graph.background.canvas}" },
+        "minimapBackground": { "value": "{semantic.color.graph.background.minimap}" },
+        "minimapBorder": { "value": "{semantic.color.border.hairline}" },
+        "viewportIndicator": { "value": "{semantic.color.border.focus}" }
+      },
+      "GraphNode": {
+        "size": {
+          "sm": { "value": "28px", "description": "Small node (commit, proof)" },
+          "md": { "value": "36px", "description": "Medium node (task, file)" },
+          "lg": { "value": "44px", "description": "Large node (milestone)" }
+        },
+        "labelMaxWidth": { "value": "120px", "description": "Max label width before truncation" },
+        "labelFontSize": { "value": "12px", "description": "Node label font size" },
+        "labelFontWeight": { "value": "500", "description": "Node label font weight" },
+        "borderWidth": { "value": "{primitive.borderWidth.hairline}", "description": "Node border width" },
+        "borderRadius": { "value": "{semantic.radius.component.node}" },
+        "shadow": { "value": "{semantic.shadow.component.node}" },
+        "shadowHover": { "value": "{semantic.shadow.component.nodeHover}" },
+        "shadowSelected": { "value": "{semantic.shadow.component.nodeSelected}" },
+        "fill": {
+          "task": { "value": "{semantic.color.graph.node.task}" },
+          "file": { "value": "{semantic.color.graph.node.file}" },
+          "commit": { "value": "{semantic.color.graph.node.commit}" },
+          "milestone": { "value": "{semantic.color.graph.node.milestone}" },
+          "proof": { "value": "{semantic.color.graph.node.proof}" },
+          "default": { "value": "{semantic.color.graph.node.default}" }
+        },
+        "border": {
+          "default": { "value": "{semantic.color.graph.nodeBorder.default}" },
+          "selected": { "value": "{semantic.color.graph.nodeBorder.selected}" },
+          "hover": { "value": "{semantic.color.graph.nodeBorder.hover}" }
+        }
+      },
+      "GraphEdge": {
+        "strokeWidth": { "value": "1.5px", "description": "Default edge stroke width" },
+        "strokeWidthHighlighted": { "value": "2.5px", "description": "Highlighted edge stroke width" },
+        "strokeColor": { "value": "{semantic.color.graph.edge.default}" },
+        "strokeColorMuted": { "value": "{semantic.color.graph.edge.muted}" },
+        "strokeColorHighlighted": { "value": "{semantic.color.graph.edge.highlighted}" },
+        "arrowSize": { "value": "8px", "description": "Arrowhead size" },
+        "curveTension": { "value": "0.15", "description": "Bezier curve tension" },
+        "relationColor": {
+          "leads_to": { "value": "{semantic.color.graph.edge.relation.leads_to}" },
+          "fixes": { "value": "{semantic.color.graph.edge.relation.fixes}" },
+          "depends_on": { "value": "{semantic.color.graph.edge.relation.depends_on}" },
+          "impacts": { "value": "{semantic.color.graph.edge.relation.impacts}" },
+          "suggested_next": { "value": "{semantic.color.graph.edge.relation.suggested_next}" }
+        },
+        "labelFontSize": { "value": "10px", "description": "Edge label font size" },
+        "labelFontWeight": { "value": "500", "description": "Edge label font weight" },
+        "labelTextTransform": { "value": "uppercase", "description": "Edge label text transform" },
+        "labelLetterSpacing": { "value": "0.05em", "description": "Edge label letter spacing" }
+      },
+      "GraphFilterBar": {
+        "height": { "value": "{semantic.spacing.layout.toolbar}" },
+        "background": { "value": "{semantic.color.surface.panel}" },
+        "border": { "value": "{semantic.color.border.hairline}" },
+        "chipGap": { "value": "{primitive.spacing.scale.2}", "description": "Gap between filter chips" },
+        "chipPaddingX": { "value": "{primitive.spacing.scale.3}", "description": "Chip horizontal padding" },
+        "chipPaddingY": { "value": "{primitive.spacing.scale.1}", "description": "Chip vertical padding" },
+        "chipRadius": { "value": "{semantic.radius.component.chip}" },
+        "chipFontSize": { "value": "11px", "description": "Chip font size" },
+        "chipFontWeight": { "value": "500", "description": "Chip font weight" },
+        "variant": {
+          "dashboard": {
+            "background": { "value": "{semantic.color.surface.inset}" },
+            "text": { "value": "{semantic.color.text.secondary}" },
+            "border": { "value": "{semantic.color.border.hairline}" },
+            "selectedBackground": { "value": "{semantic.color.surface.panelRaised}" },
+            "selectedText": { "value": "{semantic.color.text.primary}" },
+            "selectedBorder": { "value": "{semantic.color.border.focus}" },
+            "size": "compact",
+            "iconSize": "14px"
+          },
+          "kanban": {
+            "background": { "value": "transparent" },
+            "text": { "value": "{semantic.color.text.primary}" },
+            "border": { "value": "transparent" },
+            "selectedBackground": { "value": "{semantic.color.surface.panelRaised}" },
+            "selectedText": { "value": "{semantic.color.text.primary}" },
+            "selectedBorder": { "value": "{semantic.color.border.focus}" },
+            "size": "prominent",
+            "iconSize": "16px",
+            "badge": true
+          },
+          "workspace": {
+            "background": { "value": "{semantic.color.surface.panel}" },
+            "text": { "value": "{semantic.color.text.secondary}" },
+            "border": { "value": "{semantic.color.border.hairline}" },
+            "selectedBackground": { "value": "{semantic.color.accent.soft}" },
+            "selectedText": { "value": "{semantic.color.text.accent}" },
+            "selectedBorder": { "value": "transparent" },
+            "size": "chip",
+            "iconSize": "12px"
+          }
+        }
+      },
+      "GraphLegend": {
+        "background": { "value": "{semantic.color.surface.panel}" },
+        "border": { "value": "{semantic.color.border.hairline}" },
+        "radius": { "value": "{semantic.radius.component.panel}" },
+        "padding": { "value": "{semantic.spacing.component.md}" },
+        "itemGap": { "value": "{primitive.spacing.scale.2}" },
+        "iconSize": { "value": "12px" },
+        "labelFontSize": { "value": "11px" },
+        "labelFontWeight": { "value": "500" },
+        "labelColor": { "value": "{semantic.color.text.secondary}" }
+      },
+      "GraphTooltip": {
+        "background": { "value": "{semantic.color.graph.background.tooltip}" },
+        "border": { "value": "{semantic.color.border.hairline}" },
+        "radius": { "value": "{semantic.radius.component.tooltip}" },
+        "shadow": { "value": "{semantic.shadow.component.tooltip}" },
+        "padding": { "value": "{semantic.spacing.component.sm}" },
+        "titleFontSize": { "value": "12px" },
+        "titleFontWeight": { "value": "600" },
+        "titleColor": { "value": "{semantic.color.text.primary}" },
+        "bodyFontSize": { "value": "11px" },
+        "bodyColor": { "value": "{semantic.color.text.secondary}" },
+        "metaFontSize": { "value": "10px" },
+        "metaColor": { "value": "{semantic.color.text.muted}" },
+        "maxWidth": { "value": "280px" }
+      },
+      "NodeDetailPanel": {
+        "width": { "value": "{semantic.spacing.layout.detailPanel}" },
+        "background": { "value": "{semantic.color.surface.panel}" },
+        "border": { "value": "{semantic.color.border.hairline}" },
+        "radius": { "value": "{semantic.radius.component.panel}" },
+        "shadow": { "value": "{semantic.shadow.component.panel}" },
+        "headerPadding": { "value": "{semantic.spacing.component.lg}" },
+        "contentPadding": { "value": "{semantic.spacing.component.md}" },
+        "titleFontSize": { "value": "14px" },
+        "titleFontWeight": { "value": "600" },
+        "metaFontSize": { "value": "11px" },
+        "metaColor": { "value": "{semantic.color.text.muted}" }
+      }
+    }
+  },
+  "themes": {
+    "light": {
+      "description": "Light mode surface mappings (daylight/sand)",
+      "extends": "semantic",
+      "overrides": {
+        "color": {
+          "surface": {
+            "canvas": "{primitive.color.neutral.50}",
+            "panel": "{primitive.color.neutral.0}",
+            "panelRaised": "{primitive.color.neutral.50}",
+            "inset": "{primitive.color.neutral.100}"
+          },
+          "border": {
+            "hairline": "{primitive.color.neutral.200}",
+            "strong": "{primitive.color.neutral.300}"
+          },
+          "text": {
+            "primary": "{primitive.color.neutral.900}",
+            "secondary": "{primitive.color.neutral.700}",
+            "muted": "{primitive.color.neutral.500}"
+          },
+          "graph": {
+            "edge": {
+              "default": "{primitive.color.neutral.400}",
+              "muted": "{primitive.color.neutral.300}"
+            }
+          }
+        }
+      }
+    },
+    "dark": {
+      "description": "Dark mode surface mappings (midnight/graphite/deepsea/plum)",
+      "extends": "semantic",
+      "overrides": {
+        "color": {
+          "surface": {
+            "canvas": "{primitive.color.neutral.950}",
+            "panel": "{primitive.color.neutral.900}",
+            "panelRaised": "{primitive.color.neutral.800}",
+            "inset": "{primitive.color.neutral.900}"
+          },
+          "border": {
+            "hairline": "{primitive.color.neutral.700}",
+            "strong": "{primitive.color.neutral.600}"
+          },
+          "text": {
+            "primary": "{primitive.color.neutral.50}",
+            "secondary": "{primitive.color.neutral.300}",
+            "muted": "{primitive.color.neutral.500}"
+          },
+          "graph": {
+            "edge": {
+              "default": "{primitive.color.neutral.600}",
+              "muted": "{primitive.color.neutral.700}"
+            }
+          }
+        }
+      }
+    }
+  },
+  "accessibility": {
+    "contrast": {
+      "textOnSurface": { "minRatio": 4.5, "testPairs": [["text.primary", "surface.canvas"], ["text.secondary", "surface.panel"], ["text.muted", "surface.panel"]] },
+      "textOnAccent": { "minRatio": 4.5, "testPairs": [["text.inverse", "color.accent"]] },
+      "borderOnSurface": { "minRatio": 3, "testPairs": [["border.hairline", "surface.panel"], ["border.strong", "surface.panel"]] }
+    },
+    "motion": {
+      "respectsPrefersReducedMotion": true,
+      "maxDuration": "400ms"
+    },
+    "focus": {
+      "visible": true,
+      "outlineWidth": "2px",
+      "outlineOffset": "2px",
+      "outlineColor": "{semantic.color.border.focus}"
+    }
+  }
+}

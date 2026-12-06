@@ -6,6 +6,11 @@ import {
   ScanExistingProjectInputSchema,
   SeedBaselineGraphInputSchema,
   StartTaskInputSchema,
+  GraphAnalyzeInputSchema,
+  GraphScanInputSchema,
+  GraphReverseEngineerInputSchema,
+  GraphWebAnalyzeInputSchema,
+  GraphFilterInputSchema,
   createReportHook,
   formatZodError,
   isPulseGraphError,
@@ -325,6 +330,95 @@ export function getToolDefinitions(): ToolDefinition[] {
         additionalProperties: false,
       },
     },
+    {
+      name: 'graph_analyze',
+      title: 'Analyze knowledge graph',
+      description:
+        'Builds a complete knowledge graph from PulseGraph events, optionally enriching with file nodes, symbol nodes, and web nodes. Returns nodes, edges, and metadata for visualization. Use for dashboard rendering, exploration, and impact analysis.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectRoot: { type: 'string', description: 'Project root path (defaults to current project).' },
+          includeFileNodes: { type: 'boolean', description: 'Include file nodes from workspace scan.', default: true },
+          includeSymbolNodes: { type: 'boolean', description: 'Include symbol nodes (functions, classes, exports) from source code.', default: false },
+          includeWebNodes: { type: 'boolean', description: 'Include web analysis nodes.', default: false },
+          maxNodes: { type: 'number', description: 'Maximum nodes to return (default 5000).', default: 5000 },
+          layout: { type: 'string', enum: ['force', 'hierarchical', 'circular', 'cluster'], description: 'Layout algorithm for node positions.', default: 'cluster' },
+        },
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'graph_scan',
+      title: 'Scan project for graph',
+      description:
+        'Deterministic codebase scan: extracts imports, exports, symbols, and TODO/FIXME markers from source files. Returns discovered relationships and symbols as PulseGraph events ready for the knowledge graph. Does not modify the graph — use graph_analyze to materialize.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectPath: { type: 'string', description: 'Project path to scan.' },
+          maxFiles: { type: 'number', description: 'Maximum files to scan (default 5000).', default: 5000 },
+          maxDepth: { type: 'number', description: 'Maximum directory depth (default 20).', default: 20 },
+          includeTests: { type: 'boolean', description: 'Include test files.', default: true },
+          includeConfig: { type: 'boolean', description: 'Include config files.', default: true },
+          includeDocs: { type: 'boolean', description: 'Include documentation files.', default: true },
+        },
+        required: ['projectPath'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'graph_reverse_engineer',
+      title: 'Reverse engineer codebase',
+      description:
+        'Full reverse engineering pass: scans workspace, extracts file/symbol relationships, and emits PulseGraph events for the knowledge graph. Combines scan_existing_project with symbol extraction. Returns events ready for graph_analyze or seed_baseline_graph.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          projectRoot: { type: 'string', description: 'Project root path.' },
+          maxFiles: { type: 'number', description: 'Maximum files to process (default 5000).', default: 5000 },
+          includeSymbolNodes: { type: 'boolean', description: 'Extract symbols (functions, classes, interfaces).', default: true },
+        },
+        required: ['projectRoot'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'graph_web_analyze',
+      title: 'Analyze web URL',
+      description:
+        'Crawls a URL and extracts pages, links, scripts, stylesheets, and technology stack as knowledge graph nodes and edges. Respects robots.txt and rate limits. Returns PulseGraph events for integration into the project graph.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', format: 'uri', description: 'Starting URL to analyze.' },
+          maxDepth: { type: 'number', minimum: 0, maximum: 5, description: 'Crawl depth (default 2).', default: 2 },
+          maxPages: { type: 'number', description: 'Maximum pages to analyze (default 50).', default: 50 },
+          followExternalLinks: { type: 'boolean', description: 'Follow links to external domains.', default: false },
+          respectRobotsTxt: { type: 'boolean', description: 'Respect robots.txt rules.', default: true },
+          rateLimitMs: { type: 'number', description: 'Minimum delay between requests in ms (default 1000).', default: 1000 },
+        },
+        required: ['url'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'graph_filter',
+      title: 'Filter knowledge graph',
+      description:
+        'Filters an existing knowledge graph by node type, status, category, or search query. Returns filtered subgraph for focused visualization.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          nodeTypes: { type: 'array', items: { type: 'string' }, description: 'Filter by node types.' },
+          statuses: { type: 'array', items: { type: 'string', enum: STATUS_ENUM }, description: 'Filter by task statuses.' },
+          categories: { type: 'array', items: { type: 'string', enum: CATEGORY_ENUM }, description: 'Filter by task categories.' },
+          searchQuery: { type: 'string', description: 'Search in node labels and details.' },
+          maxNodes: { type: 'number', description: 'Maximum nodes to return (default 10000).', default: 10000 },
+        },
+        additionalProperties: false,
+      },
+    },
   ];
 }
 
@@ -549,6 +643,210 @@ export async function callTool(
         return ok({
           ...result,
           message: `Baseline seeded: ${historical.length} historical node(s), ${pending.length} pending node(s), ${normalized.edges.length} edge(s). Future start_task calls can branch from these nodes via parentNodeId.`,
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'graph_analyze': {
+      const parsed = GraphAnalyzeInputSchema.safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const { GraphEngine } = await import('@pulsegraph/core');
+        const engine = new GraphEngine(parsed.data.projectRoot ?? context.projectRoot);
+        const graph = await engine.buildKnowledgeGraph({
+          projectRoot: parsed.data.projectRoot ?? context.projectRoot,
+          includeFileNodes: parsed.data.includeFileNodes,
+          includeSymbolNodes: parsed.data.includeSymbolNodes,
+          includeWebNodes: parsed.data.includeWebNodes,
+          maxNodes: parsed.data.maxNodes,
+          layout: parsed.data.layout,
+        });
+
+        // Record the analysis event
+        const now = new Date().toISOString();
+        const analysisEvent = {
+          id: crypto.randomUUID(),
+          type: 'GRAPH_ANALYZED' as const,
+          timestamp: now,
+          payload: {
+            graphVersion: graph.metadata.version,
+            nodeCount: graph.metadata.nodeCount,
+            edgeCount: graph.metadata.edgeCount,
+            analysisType: 'full' as const,
+            durationMs: 0,
+          },
+        };
+        await withStorage(context, (storage) => storage.commit(analysisEvent));
+
+        return ok({
+          graph: {
+            nodes: Array.from(graph.nodes.values()),
+            edges: Array.from(graph.edges.values()),
+            metadata: graph.metadata,
+          },
+          message: `Knowledge graph built: ${graph.metadata.nodeCount} nodes, ${graph.metadata.edgeCount} edges.`,
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'graph_scan': {
+      const parsed = GraphScanInputSchema.safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const { scanProject } = await import('@pulsegraph/core');
+        const result = await scanProject({
+          projectPath: parsed.data.projectPath,
+          maxFiles: parsed.data.maxFiles,
+          maxDepth: parsed.data.maxDepth,
+          includeTests: parsed.data.includeTests,
+          includeConfig: parsed.data.includeConfig,
+          includeDocs: parsed.data.includeDocs,
+        });
+
+        // Record the scan event
+        const now = new Date().toISOString();
+        const scanEvent = {
+          id: crypto.randomUUID(),
+          type: 'GRAPH_SCANNED' as const,
+          timestamp: now,
+          payload: {
+            filesScanned: result.stats.filesScanned,
+            symbolsExtracted: result.stats.symbolsExtracted,
+            relationsFound: result.stats.relationsFound,
+            nodesCreated: result.stats.nodesCreated,
+            edgesCreated: result.stats.edgesCreated,
+            warnings: result.warnings,
+          },
+        };
+        await withStorage(context, (storage) => storage.commit(scanEvent));
+
+        return ok({
+          events: result.events,
+          stats: result.stats,
+          warnings: result.warnings,
+          message: `Scanned ${result.stats.filesScanned} files, found ${result.stats.relationsFound} relationships, ${result.stats.symbolsExtracted} symbols, ${result.stats.todosFound} TODOs.`,
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'graph_reverse_engineer': {
+      const parsed = GraphReverseEngineerInputSchema.safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const { GraphEngine } = await import('@pulsegraph/core');
+        const engine = new GraphEngine(parsed.data.projectRoot);
+        const result = await engine.reverseEngineer({
+          projectRoot: parsed.data.projectRoot,
+          maxNodes: parsed.data.maxFiles,
+          includeSymbolNodes: parsed.data.includeSymbolNodes,
+        });
+
+        // Record the reverse engineering event
+        const now = new Date().toISOString();
+        const revEvent = {
+          id: crypto.randomUUID(),
+          type: 'GRAPH_REVERSE_ENGINEERED' as const,
+          timestamp: now,
+          payload: {
+            filesScanned: result.stats.filesScanned,
+            symbolsExtracted: result.stats.symbolsExtracted,
+            relationsFound: result.stats.relationsFound,
+            nodesCreated: result.stats.nodesCreated,
+            edgesCreated: result.stats.edgesCreated,
+            warnings: result.warnings,
+          },
+        };
+        await withStorage(context, (storage) => storage.commit(revEvent));
+
+        return ok({
+          graph: {
+            nodes: Array.from(result.graph.nodes.values()),
+            edges: Array.from(result.graph.edges.values()),
+            metadata: result.graph.metadata,
+          },
+          events: result.events,
+          stats: result.stats,
+          warnings: result.warnings,
+          message: `Reverse engineered: ${result.stats.filesScanned} files, ${result.stats.symbolsExtracted} symbols, ${result.stats.relationsFound} relations.`,
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'graph_web_analyze': {
+      const parsed = GraphWebAnalyzeInputSchema.safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const { GraphEngine } = await import('@pulsegraph/core');
+        const engine = new GraphEngine(context.projectRoot);
+        const result = await engine.analyzeWeb(parsed.data.url, {
+          projectRoot: context.projectRoot,
+          maxNodes: parsed.data.maxPages,
+          layout: 'cluster',
+        });
+
+        // Record the web analysis event
+        const now = new Date().toISOString();
+        const webEvent = {
+          id: crypto.randomUUID(),
+          type: 'GRAPH_WEB_ANALYZED' as const,
+          timestamp: now,
+          payload: {
+            urlsAnalyzed: result.stats.urlsAnalyzed,
+            dependenciesFound: result.stats.dependenciesFound,
+            nodesCreated: result.stats.nodesCreated,
+            edgesCreated: result.stats.edgesCreated,
+            technologiesDetected: 0, // Not available in current result
+            warnings: result.warnings,
+          },
+        };
+        await withStorage(context, (storage) => storage.commit(webEvent));
+
+        return ok({
+          graph: {
+            nodes: Array.from(result.graph.nodes.values()),
+            edges: Array.from(result.graph.edges.values()),
+            metadata: result.graph.metadata,
+          },
+          events: result.events,
+          stats: result.stats,
+          warnings: result.warnings,
+          message: `Web analysis: ${result.stats.urlsAnalyzed} URLs, ${result.stats.dependenciesFound} dependencies, ${result.stats.nodesCreated} nodes.`,
+        });
+      } catch (error) {
+        return errorResult(name, error);
+      }
+    }
+
+    case 'graph_filter': {
+      const parsed = GraphFilterInputSchema.safeParse(rawArgs ?? {});
+      if (!parsed.success) return invalidInput(name, parsed.error);
+      try {
+        const { GraphEngine, filterGraph } = await import('@pulsegraph/core');
+        const engine = new GraphEngine(context.projectRoot);
+        const graph = await engine.buildKnowledgeGraph();
+        const filtered = filterGraph(graph, {
+          nodeTypes: parsed.data.nodeTypes as any,
+          statuses: parsed.data.statuses as any,
+          categories: parsed.data.categories as any,
+          searchQuery: parsed.data.searchQuery,
+          maxNodes: parsed.data.maxNodes,
+        });
+
+        return ok({
+          graph: {
+            nodes: Array.from(filtered.nodes.values()),
+            edges: Array.from(filtered.edges.values()),
+            metadata: filtered.metadata,
+          },
+          message: `Filtered graph: ${filtered.metadata.nodeCount} nodes, ${filtered.metadata.edgeCount} edges.`,
         });
       } catch (error) {
         return errorResult(name, error);

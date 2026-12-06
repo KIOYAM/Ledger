@@ -15,7 +15,8 @@
     "packages/*/dist"
   ],
   "scripts": {
-    "build": "npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui",
+    "build": "npm run build:tokens && npm run build:core && npm run build:connectors && npm run build:mcp && npm run build:server && npm run build:cli && npm run build:ui",
+    "build:tokens": "npm run build -w @pulsegraph/tokens",
     "build:core": "npm run build -w @pulsegraph/core",
     "build:connectors": "npm run build -w @pulsegraph/connectors",
     "build:mcp": "npm run build -w @pulsegraph/mcp-server",
@@ -34,12 +35,17 @@
     "pulsegraph": "tsx packages/cli/src/index.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
+    "typescript": "^5.9.3",
     "vitest": "^2.1.8"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@types/glob": "^8.1.0",
+    "glob": "^15.0.0"
   }
 }

@@ -1,0 +1,124 @@
+{
+  "task": "Knowledge Node Engine — Graph Visualization for PulseGraph",
+  "problemFrame": {
+    "purpose": "Visualize nodes (tasks, files, commits, milestones, proof artifacts) and edges (leads_to, fixes, depends_on, impacts, suggested_next) so users can see and understand relationships",
+    "users": "Developers, project managers, technical leads tracking project progress and code relationships",
+    "decisionSupport": "Navigate codebase relationships, find related tasks, understand impact of changes, trace dependencies",
+    "aboveFold": "Interactive graph canvas (zoom/pan), node/edge legend, filter bar, minimap, selected node detail panel"
+  },
+  "references": [
+    {
+      "id": "obsidian-graph-view",
+      "product": "Obsidian",
+      "screen": "Graph View (Local & Global)",
+      "url": "https://obsidian.md/",
+      "layoutSkeleton": "Full-screen canvas with force-directed layout; left sidebar for filters (groups, tags, folders); right sidebar for node details on click; bottom toolbar for layout options (force, hierarchical, circular); minimap in corner",
+      "hierarchy": "Nodes sized by connection count; color-coded by folder/tag group; selected node highlighted with glow; edges fade on hover of non-connected nodes",
+      "density": "High — hundreds of nodes visible; labels appear on hover/zoom; clusters emerge naturally",
+      "typeScale": "Node labels: 11-13px system font; group labels: 10px uppercase; toolbar: 12px; details panel: 13px body, 11px meta",
+      "paletteLogic": "Neutral dark background (#1e1e1e); node fills from categorical palette (8-10 distinct hues); edges: subtle gray (#444); selection: accent blue glow; group legend: colored dots with labels",
+      "detailWorthBorrowing": "Group-based coloring with legend — maps perfectly to our node types (task, file, commit, milestone, proof); force-directed + hierarchical layout toggle; minimap with viewport indicator"
+    },
+    {
+      "id": "roam-research-graph",
+      "product": "Roam Research",
+      "screen": "Graph Overview",
+      "url": "https://roamresearch.com/",
+      "layoutSkeleton": "Centered force-directed graph; collapsible left filter panel (date range, tags, page types); right panel shows page preview on hover; top bar has layout modes and zoom controls",
+      "hierarchy": "Daily notes = small nodes; pages = larger; connected clusters = visible communities; selected node = pulsing ring",
+      "density": "Medium — ~50-200 nodes typical; labels always visible for larger nodes; smaller nodes show on hover",
+      "typeScale": "Page titles: 12-14px serif; daily notes: 11px; metadata: 10px; controls: 12px",
+      "paletteLogic": "Light mode default; nodes: muted blue/green by type; edges: very light gray; selection: warm amber ring; background: off-white",
+      "detailWorthBorrowing": "Hover preview panel (not click) — shows content without losing context; date-based filtering for temporal graphs; community detection via force layout"
+    },
+    {
+      "id": "linear-issue-graph",
+      "product": "Linear",
+      "screen": "Issue Relations / Dependency Graph",
+      "url": "https://linear.app/",
+      "layoutSkeleton": "Modal/drawer overlay on issue detail; hierarchical left-to-right layout (blocks → blocked by); nodes = issues with status badges; edges = relation types (blocks, relates to, duplicates); sidebar filters by team, status, label",
+      "hierarchy": "Primary issue centered; blockers left, blocked right; critical path highlighted; status colors (todo/in-progress/done) on node badges",
+      "density": "Low-Medium — typically 5-30 nodes; all labels visible; ample whitespace",
+      "typeScale": "Issue titles: 13px medium; status badges: 10px; relation labels: 11px; team labels: 10px",
+      "paletteLogic": "Clean white/gray surfaces; status colors (blue/yellow/green/red) as semantic accents; edges: gray with arrowheads; selected: blue ring; relation type legend: colored dots",
+      "detailWorthBorrowing": "Hierarchical layout for directed graphs (blocks → blocked); semantic status colors on nodes; relation type legend with distinct colors; compact node design with inline badges"
+    },
+    {
+      "id": "github-dependency-graph",
+      "product": "GitHub",
+      "screen": "Dependency Graph / Repository Network",
+      "url": "https://github.com/",
+      "layoutSkeleton": "Full-page canvas; top tabs: Dependencies, Dependents, Network; network view = force-directed repo forks; dependency view = hierarchical tree; left filter by ecosystem, severity",
+      "hierarchy": "Root repo prominent; dependencies tree by depth; vulnerable packages highlighted red; network: forks clustered by similarity",
+      "density": "Tree: low (structured); Network: high (hundreds of forks); both support search/filter",
+      "typeScale": "Package names: 12px mono; versions: 11px; severity badges: 10px; repo names: 13px",
+      "paletteLogic": "GitHub light/dark theme; semantic red for vulnerabilities; blue for primary repo; gray for transitive deps; edges: subtle with direction arrows",
+      "detailWorthBorrowing": "Tabbed views for different graph modes (tree vs network); semantic severity coloring; search + filter integrated in toolbar; vulnerable node highlighting"
+    },
+    {
+      "id": "notion-backlink-panel",
+      "product": "Notion",
+      "screen": "Backlinks Panel / Page Connections",
+      "url": "https://notion.so/",
+      "layoutSkeleton": "Right sidebar panel (320px); two sections: 'Linked from' (incoming) and 'Linked to' (outgoing); each entry = page title + context snippet + page icon; filter by page type; 'Show more' pagination",
+      "hierarchy": "Current page context at top; incoming/outgoing grouped; icons denote page type (database, doc, template); snippets show link context",
+      "density": "Low — list format, not graph; 10-50 items typical; scannable",
+      "typeScale": "Page titles: 13px; snippets: 12px muted; icons: 16px; section headers: 11px uppercase",
+      "paletteLogic": "Notion neutral theme; icons use page cover colors; link text: blue; hover: subtle gray background",
+      "detailWorthBorrowing": "Bidirectional relationship view (incoming/outgoing); context snippets show WHY connected; page type icons; compact list alternative to graph for dense connections"
+    }
+  ],
+  "extractedPatterns": {
+    "layout": {
+      "primary": "Full-screen canvas with force-directed layout + hierarchical toggle",
+      "secondary": "Sidebar filters (left), detail panel (right), minimap (corner), toolbar (top/bottom)",
+      "densityHandling": "Labels on hover/zoom; clustering via force layout; search+filter for large graphs"
+    },
+    "hierarchy": {
+      "nodeSizing": "By connection count or semantic importance (primary task > file > commit)",
+      "colorCoding": "Categorical by node type (task/file/commit/milestone/proof) — 5 distinct hues",
+      "selection": "Glow ring + detail panel; edge highlight on node hover"
+    },
+    "typeScale": {
+      "nodeLabel": "12-13px, medium weight, system font / Inter",
+      "nodeLabelSmall": "11px for dense clusters",
+      "edgeLabel": "10-11px, uppercase, tracking-wide, muted",
+      "uiControls": "12px",
+      "detailPanel": "13px body, 11px meta, 10px badges"
+    },
+    "palette": {
+      "background": "Neutral dark (#1a1a1a) or light (#fafafa) — respect system preference",
+      "nodeFills": "5 categorical hues (task=blue, file=green, commit=amber, milestone=violet, proof=emerald)",
+      "edges": "Subtle neutral (#333 dark / #ddd light); relation type = colored accent on hover",
+      "selection": "Accent ring (blue #3b82f6)",
+      "text": "3-step ramp (primary, secondary, muted)"
+    },
+    "motion": {
+      "nodeEnter": "Scale 0→1, stagger 0.02s (reduced-motion: instant)",
+      "layoutTransition": "Force ↔ hierarchical morph (2s, expo.inOut)",
+      "edgeDraw": "Stroke-dashoffset reveal (300ms)",
+      "hover": "Glow fade-in (150ms), edge highlight (100ms)",
+      "panZoom": "Transform only, 60fps"
+    },
+    "interactions": {
+      "click": "Select node → detail panel",
+      "hover": "Preview tooltip (150ms delay) + edge highlight",
+      "shiftClick": "Multi-select",
+      "lasso": "Box select multiple",
+      "wheel": "Zoom (centered on cursor)",
+      "drag": "Pan canvas",
+      "keys": "1=force, 2=hierarchy, f=focus, r=reset, /=search"
+    }
+  },
+  "primaryDirection": {
+    "layout": "Full-screen canvas, force-directed default, hierarchical for directed edges (depends_on, leads_to)",
+    "colorSystem": "Categorical by node type (5 hues) + semantic edge colors on hover",
+    "density": "High-density capable (virtualized canvas), labels on hover at zoom < 0.5",
+    "panels": "Left: filters (types, relations, search); Right: node detail; Bottom: minimap + legend; Top: layout toggle + zoom"
+  },
+  "secondaryDetails": [
+    "Hover preview tooltip (Roam-style) for quick context without click",
+    "Bidirectional relationship list (Notion-style) as alternative view for dense connections"
+  ],
+  "assumptions": "Offline fallback used — Refero MCP not connected. References based on public knowledge of these products. Human should verify screenshots if possible."
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Boxes, LayoutGrid, ListTree, Network, PlugZap } from 'lucide-react';
+import { AlertTriangle, Boxes, LayoutGrid, ListTree, Network, PlugZap, GitGraph } from 'lucide-react';
 import Header from './components/Header';
 import NeuralFlow from './components/NeuralFlow';
 import Kanban from './components/Kanban';
@@ -7,15 +7,19 @@ import Timeline from './components/Timeline';
 import Connectors from './components/Connectors';
 import Workspace from './components/Workspace';
 import NodeDrawer from './components/NodeDrawer';
+import { GraphView } from './components/GraphView';
 import CommandPalette, { type PaletteTab } from './components/CommandPalette';
 import { EmptyState, ErrorState, LoadingState } from './components/States';
 import { useGraphData } from './lib/useGraphData';
 import { apiPost } from './lib/api';
+import type { KnowledgeGraph, KnowledgeNode, KnowledgeEdge, GraphFilterState, Viewport } from './types';
+import { DEFAULT_FILTER_STATE } from './lib/graph-utils';
 
-type TabId = 'flow' | 'kanban' | 'timeline' | 'connectors' | 'workspace';
+type TabId = 'flow' | 'kanban' | 'timeline' | 'connectors' | 'workspace' | 'graph';
 
 const TABS: Array<{ id: TabId; label: string; short: string; icon: typeof Network }> = [
   { id: 'flow', label: 'Neural Flow', short: 'Flow', icon: Network },
+  { id: 'graph', label: 'Knowledge Graph', short: 'Graph', icon: GitGraph },
   { id: 'kanban', label: 'Kanban', short: 'Kanban', icon: LayoutGrid },
   { id: 'timeline', label: 'Daily Timeline', short: 'Timeline', icon: ListTree },
   { id: 'connectors', label: 'Connectors & Projects', short: 'Connectors', icon: PlugZap },
@@ -27,6 +31,71 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('flow');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  
+  // Graph view state
+  const [graphViewport, setGraphViewport] = useState<Viewport>({
+    x: 0, y: 0, zoom: 1, width: 800, height: 600,
+  });
+  const [graphFilter, setGraphFilter] = useState<GraphFilterState>(DEFAULT_FILTER_STATE);
+  const [graphSelectedNode, setGraphSelectedNode] = useState<string | null>(null);
+  const [graphHoveredNode, setGraphHoveredNode] = useState<string | null>(null);
+  const [graphHighlightedEdges, setGraphHighlightedEdges] = useState<Set<string>>(new Set());
+  const [graphLayout, setGraphLayout] = useState<'force' | 'hierarchical' | 'circular' | 'cluster'>('cluster');
+  const [graphData, setGraphData] = useState<KnowledgeGraph | null>(null);
+  
+  // Load graph data when on graph tab
+  useEffect(() => {
+    if (tab === 'graph' && data) {
+      // Convert PulseGraph data to KnowledgeGraph format
+      const nodes = new Map<string, KnowledgeNode>();
+      const edges = new Map<string, KnowledgeEdge>();
+      
+      data.nodes.forEach(node => {
+        nodes.set(node.id, {
+          id: node.id,
+          type: 'task',
+          label: node.title,
+          detail: node.reason,
+          category: node.categories[0],
+          status: node.status,
+          metadata: {
+            origin: node.origin,
+            agentTool: node.agentTool,
+            workDone: node.workDone,
+            filesTouched: node.filesTouched,
+            impactAreas: node.impactAreas,
+            milestones: node.milestones?.length ?? 0,
+            timestamps: node.timestamps,
+          },
+        });
+      });
+      
+      data.edges.forEach(edge => {
+        edges.set(edge.id, {
+          id: edge.id,
+          source: edge.sourceNodeId,
+          target: edge.targetNodeId,
+          type: edge.relation,
+          relation: edge.relation,
+          weight: 1,
+          metadata: {},
+        });
+      });
+      
+      setGraphData({
+        nodes,
+        edges,
+        metadata: {
+          projectName: data.project.name,
+          projectRoot: data.project.rootPath,
+          nodeCount: nodes.size,
+          edgeCount: edges.size,
+          generatedAt: new Date().toISOString(),
+          version: data.version ?? 1,
+        },
+      });
+    }
+  }, [tab, data]);
 
   const selected = useMemo(
     () => (selectedId ? data?.nodes.find((node) => node.id === selectedId) ?? null : null),
@@ -76,10 +145,11 @@ export default function App() {
   const isEmpty = data.nodes.length === 0;
   const open = data.counts.pending + data.counts.inProgress;
 
-  const countFor = (id: TabId): number | undefined => {
+  const countFor = (id: TabId): number => {
     if (id === 'flow') return data.nodes.length;
+    if (id === 'graph') return graphData?.metadata.nodeCount ?? 0;
     if (id === 'kanban') return open;
-    return undefined;
+    return 0;
   };
 
   return (
@@ -157,6 +227,31 @@ export default function App() {
           />
         ) : tab === 'flow' ? (
           <NeuralFlow nodes={data.nodes} edges={data.edges} selectedId={selectedId} onSelect={openNode} />
+        ) : tab === 'graph' ? (
+          <div className="h-full w-full">
+            {graphData && (
+              <GraphView
+                graph={graphData}
+                filter={graphFilter}
+                viewport={graphViewport}
+                selectedNodeId={graphSelectedNode}
+                hoveredNodeId={graphHoveredNode}
+                highlightedEdgeIds={graphHighlightedEdges}
+                onViewportChange={setGraphViewport}
+                onNodeClick={(node) => { setGraphSelectedNode(node?.id ?? null); setGraphHoveredNode(node?.id ?? null); }}
+                onNodeHover={(node) => setGraphHoveredNode(node?.id ?? null)}
+                onNodeSelect={setGraphSelectedNode}
+                onBackgroundClick={() => { setGraphSelectedNode(null); setGraphHoveredNode(null); }}
+                layout={graphLayout}
+                reducedMotion={false}
+              />
+            )}
+            {!graphData && (
+              <div className="flex h-full items-center justify-center text-pulse-ink-3">
+                Loading knowledge graph…
+              </div>
+            )}
+          </div>
         ) : tab === 'kanban' ? (
           <Kanban nodes={data.nodes} onSelect={jumpToNode} />
         ) : tab === 'timeline' ? (

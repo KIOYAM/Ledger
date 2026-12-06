@@ -18,6 +18,7 @@ import {
   resolveUiTemplatePath,
   scanExistingProject,
   writeReport,
+  GraphEngine,
   type GraphState,
   type StoredPassphrase,
 } from '@pulsegraph/core';
@@ -33,6 +34,7 @@ import {
 import { EventHub, HttpError, assertLocalRequest, openBrowser, readJsonBody, sendJson, serveFile } from './http.js';
 import { AuthGate, renderLoginPage } from './auth-gate.js';
 import { buildWorkspace, searchWorkspace } from './workspace.js';
+import { setupWebSocket, AnalyzeInputSchema } from './graph-endpoints.js';
 
 export interface ServerOptions {
   projectRoot: string;
@@ -88,6 +90,30 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   watchProject(state, () => broadcastState(state));
 
   const httpServer: Server = createServer((req, res) => {
+    // Handle graph API routes first
+    const url = new URL(req.url ?? '/', `http://${req.headers.host ?? `${host}:${port}`}`);
+    const path = url.pathname;
+    const method = req.method ?? 'GET';
+
+    if (path.startsWith('/api/graph')) {
+      void handleGraphRequest(req, res, path, method).catch((error: unknown) => {
+        if (res.headersSent) {
+          res.end();
+          return;
+        }
+        if (error instanceof HttpError) {
+          sendJson(res, error.status, { error: error.code, message: error.message });
+          return;
+        }
+        if (isPulseGraphError(error)) {
+          sendJson(res, statusForCode(error.code), { error: error.code, message: error.message });
+          return;
+        }
+        sendJson(res, 500, { error: 'INTERNAL_ERROR', message: errorMessage(error) });
+      });
+      return;
+    }
+
     void handleRequest(req, res).catch((error: unknown) => {
       if (res.headersSent) {
         res.end();
@@ -109,10 +135,66 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const host = options.host ?? LOOPBACK;
 
   const port = await listen(httpServer, requestedPort, host);
+  setupWebSocket(httpServer);
   const url = `http://${host}:${port}`;
   if (options.open !== false) openBrowser(url);
 
-  async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handleGraphRequest(req: IncomingMessage, res: ServerResponse, path: string, method: string): Promise<void> {
+  // Simple routing for graph endpoints
+  if (path === '/api/graph' && method === 'GET') {
+    // Handled by the main handleRequest - we'll need to extract logic
+    // For now, delegate to the storage
+    const projectRoot = new URL(req.url ?? '/', `http://${req.headers.host}`).searchParams.get('projectRoot') || process.cwd();
+    const storage = new PulseGraphStorage({ projectRoot });
+    await storage.initialize();
+    const graph = await storage.getGraph();
+    sendJson(res, 200, {
+      nodes: graph.nodes,
+      edges: graph.edges,
+      metadata: { project: graph.project, version: graph.version, updatedAt: graph.updatedAt },
+    });
+    return;
+  }
+
+  if (path === '/api/graph/analyze' && method === 'POST') {
+    const body = await readJsonBody(req);
+    const parsed = AnalyzeInputSchema.parse(body);
+    const projectRoot = parsed.projectRoot || process.cwd();
+    const engine = new GraphEngine(projectRoot);
+    const graph = await engine.buildKnowledgeGraph({
+      includeFileNodes: parsed.includeFileNodes,
+      includeSymbolNodes: parsed.includeSymbolNodes,
+      includeWebNodes: parsed.includeWebNodes,
+      maxNodes: parsed.maxNodes,
+      layout: parsed.layout,
+    });
+    sendJson(res, 200, {
+      nodes: Array.from(graph.nodes.values()),
+      edges: Array.from(graph.edges.values()),
+      metadata: graph.metadata,
+    });
+    return;
+  }
+
+  if (path === '/api/graph/events' && method === 'GET') {
+    const projectRoot = new URL(req.url ?? '/', `http://${req.headers.host}`).searchParams.get('projectRoot') || process.cwd();
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+    res.write(`event: connected\ndata: ${JSON.stringify({ projectRoot })}\n\n`);
+    const interval = setInterval(() => {
+      res.write(`event: heartbeat\ndata: ${JSON.stringify({ timestamp: new Date().toISOString() })}\n\n`);
+    }, 30000);
+    req.on('close', () => clearInterval(interval));
+    return;
+  }
+
+  // Fall through to main handler for other routes
+  await handleRequest(req, res);
+}
+
+async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? `${host}:${port}`}`);
     const path = url.pathname;
     const method = req.method ?? 'GET';

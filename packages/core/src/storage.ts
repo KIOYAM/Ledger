@@ -19,7 +19,7 @@ import {
   type TaskNode,
   type TaskStatus,
 } from './schemas.js';
-import { applyEvent, emptyGraph, patchMilestones, replay } from './events.js';
+import { applyEvent, elapsedMs, emptyGraph, patchMilestones, replay } from './events.js';
 import { PulseGraphError } from './errors.js';
 import {
   atomicWriteFile,
@@ -257,7 +257,7 @@ export class PulseGraphStorage {
    * snapshot. The full log is only replayed on cold start; every subsequent
    * commit is an O(1) incremental apply instead of an O(n) replay.
    */
-  private async commit(event: PulseGraphEvent): Promise<GraphState> {
+  async commit(event: PulseGraphEvent): Promise<GraphState> {
     EventSchema.parse(event);
     await fs.appendFile(this.eventsPath, `${JSON.stringify(event)}\n`, 'utf8');
 
@@ -336,6 +336,10 @@ export class PulseGraphStorage {
     agentTool: string;
     affectedModules?: string[];
     milestones?: Array<{ title: string; done?: boolean }>;
+    complexity?: number;
+    totalTimeSpentMs?: number;
+    tokenUsage?: { inputTokens: number; outputTokens: number; cacheTokens: number };
+    priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
   }): Promise<TaskNode> {
     return this.enqueue(async () => {
       await this.initialize();
@@ -368,6 +372,11 @@ export class PulseGraphStorage {
         })),
         timestamps: { createdAt: timestamp, startedAt: timestamp },
         ...(input.parentNodeId ? { parentNodeId: input.parentNodeId } : {}),
+        // --- NEW FIELDS (optional, backward-compatible) ---
+        complexity: input.complexity,
+        totalTimeSpentMs: input.totalTimeSpentMs,
+        tokenUsage: input.tokenUsage,
+        priority: input.priority,
       });
 
       const edge = input.parentNodeId
@@ -463,6 +472,27 @@ export class PulseGraphStorage {
           pushedAt: timestamp,
         },
         proof: proofCheck.proof,
+        // --- NEW FIELDS (optional, backward-compatible) ---
+        complexity: node.complexity,
+        priority: node.priority,
+        // Accumulate totalTimeSpentMs: add elapsed time since startedAt.
+        totalTimeSpentMs:
+          (node.totalTimeSpentMs ?? 0) +
+          elapsedMs(node.timestamps.startedAt, timestamp),
+        // Accumulate token usage: add input's tokenUsage to the existing total.
+        tokenUsage: {
+          inputTokens:
+            (node.tokenUsage?.inputTokens ?? 0) + (input.tokenUsage?.inputTokens ?? 0),
+          outputTokens:
+            (node.tokenUsage?.outputTokens ?? 0) + (input.tokenUsage?.outputTokens ?? 0),
+          cacheTokens:
+            (node.tokenUsage?.cacheTokens ?? 0) + (input.tokenUsage?.cacheTokens ?? 0),
+          totalTokens:
+            (node.tokenUsage?.totalTokens ?? 0) +
+            ((input.tokenUsage?.inputTokens ?? 0) +
+              (input.tokenUsage?.outputTokens ?? 0) +
+              (input.tokenUsage?.cacheTokens ?? 0)),
+        },
       });
 
       const createdNodes: TaskNode[] = [];

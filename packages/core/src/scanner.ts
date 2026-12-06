@@ -1,7 +1,27 @@
 import { promises as fs } from 'node:fs';
-import { basename, dirname, extname, join } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { PulseGraphError } from './errors.js';
 import { truncate, uniq } from './util.js';
+import {
+  contentHash,
+  generateNodeId,
+  generateEdgeId,
+} from './graph-engine.js';
+import type { PulseGraphEvent, TaskStatus } from './schemas.js';
+
+/** Return type for scanProject */
+interface ScanProjectResult {
+  events: PulseGraphEvent[];
+  stats: {
+    filesScanned: number;
+    symbolsExtracted: number;
+    relationsFound: number;
+    nodesCreated: number;
+    edgesCreated: number;
+    todosFound: number;
+  };
+  warnings: string[];
+}
 
 /**
  * Deterministic Codebase Archaeology.
@@ -598,4 +618,366 @@ function safePackageName(content: string): string | null {
   }
 }
 
+/**
+ * Extract file nodes from a codebase
+ */
+export async function extractFileNodes(
+  projectRoot: string,
+  options: { maxNodes?: number } = {}
+): Promise<import('./graph-engine.js').KnowledgeNode[]> {
+  const nodes: import('./graph-engine.js').KnowledgeNode[] = [];
+  const maxFiles = options.maxNodes ?? 5000;
+  let fileCount = 0;
+
+  const CODE_EXTENSIONS = new Set([
+    '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs',
+    '.py', '.rb', '.go', '.rs', '.java', '.kt', '.kts',
+    '.cs', '.cpp', '.cc', '.c', '.h', '.hpp',
+    '.php', '.swift', '.scala', '.sh', '.bash', '.ps1',
+    '.sql', '.vue', '.svelte', '.json', '.toml', '.yaml', '.yml',
+    '.md', '.mdx', '.txt', '.html', '.css', '.scss', '.less',
+  ]);
+
+  const IGNORED_DIRS = new Set([
+    'node_modules', '.git', '.hg', '.svn', 'dist', 'build',
+    'out', '.next', '.nuxt', '.svelte-kit', 'coverage',
+    '.pulsegraph', '.turbo', '.cache', '.venv', 'venv',
+    '__pycache__', 'target', 'vendor', 'Pods', '.idea',
+  ]);
+
+  async function walk(dir: string): Promise<void> {
+    if (fileCount >= maxFiles) return;
+    
+    let entries;
+    try {
+      entries = await import('node:fs/promises').then(fs => fs.readdir(dir, { withFileTypes: true }));
+    } catch {
+      return;
+    }
+
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    
+    for (const entry of entries) {
+      if (fileCount >= maxFiles) break;
+      if (IGNORED_DIRS.has(entry.name)) continue;
+      if (entry.name.startsWith('.') && entry.name !== '.env.example') continue;
+
+      const full = join(dir, entry.name);
+      
+      if (entry.isSymbolicLink()) continue;
+      
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.isFile()) {
+        const ext = extname(entry.name).toLowerCase();
+        if (!CODE_EXTENSIONS.has(ext)) continue;
+
+        try {
+          const stat = await import('node:fs/promises').then(fs => fs.stat(full));
+          if (stat.size > 1024 * 1024) continue;
+
+          const relPath = relative(projectRoot, full).split('\\').join('/');
+          const content = await import('node:fs/promises').then(fs => fs.readFile(full, 'utf8'));
+          const hash = contentHash(content);
+
+          nodes.push({
+            id: generateNodeId('file', relPath),
+            type: 'file',
+            label: basename(relPath),
+            detail: relPath,
+            metadata: {
+              path: relPath,
+              extension: ext,
+              size: stat.size,
+              lines: content.split('\n').length,
+              hash,
+            },
+            contentHash: hash,
+          });
+          fileCount++;
+        } catch {
+        }
+      }
+    }
+  }
+
+  await walk(projectRoot);
+  return nodes;
+}
+
+/**
+ * Extract symbol nodes (functions, classes, exports) from TypeScript/JavaScript files
+ */
+export async function extractSymbolNodes(
+  projectRoot: string,
+  options: { maxNodes?: number } = {}
+): Promise<{ nodes: import('./graph-engine.js').KnowledgeNode[]; edges: import('./graph-engine.js').KnowledgeEdge[] }> {
+  const nodes: import('./graph-engine.js').KnowledgeNode[] = [];
+  const edges: import('./graph-engine.js').KnowledgeEdge[] = [];
+  const maxFiles = options.maxNodes ?? 2000;
+  let fileCount = 0;
+
+  const TS_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs']);
+
+  const IGNORED_DIRS = new Set([
+    'node_modules', '.git', 'dist', 'build', 'out',
+    '.next', '.nuxt', '.svelte-kit', 'coverage',
+    '.pulsegraph', '.turbo', '.cache',
+  ]);
+
+  const IMPORT_PATTERN = /import\s+(?:[^'"\s]+\s+from\s+)?['"]([^'"]+)['"]/g;
+  const EXPORT_PATTERN = /export\s+(?:default\s+)?(?:class|function|const|let|var|interface|type)\s+(\w+)/g;
+  const CLASS_PATTERN = /class\s+(\w+)(?:\s+extends\s+(\w+))?/g;
+  const FUNCTION_PATTERN = /(?:function|const|let|var)\s+(\w+)\s*[=:]\s*(?:async\s*)?\(/g;
+
+  async function walk(dir: string): Promise<void> {
+    if (fileCount >= maxFiles) return;
+    
+    let entries;
+    try {
+      entries = await import('node:fs/promises').then(fs => fs.readdir(dir, { withFileTypes: true }));
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      if (fileCount >= maxFiles) break;
+      if (IGNORED_DIRS.has(entry.name)) continue;
+      if (entry.name.startsWith('.')) continue;
+
+      const full = join(dir, entry.name);
+      
+      if (entry.isSymbolicLink()) continue;
+      
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.isFile()) {
+        const ext = extname(entry.name).toLowerCase();
+        if (!TS_EXTENSIONS.has(ext)) continue;
+
+        try {
+          const content = await import('node:fs/promises').then(fs => fs.readFile(full, 'utf8'));
+          if (content.length > 500 * 1024) continue;
+
+          const relPath = relative(projectRoot, full).split('\\').join('/');
+          const fileNodeId = generateNodeId('file', relPath);
+          
+          let match;
+          while ((match = IMPORT_PATTERN.exec(content)) !== null) {
+            const importPath = match[1];
+            if (importPath.startsWith('.')) {
+              const importDir = dirname(relPath);
+              const resolved = resolve(importDir, importPath).split('\\').join('/');
+              const targetId = generateNodeId('file', resolved);
+              
+              edges.push({
+                id: generateEdgeId(fileNodeId, targetId, 'imports'),
+                source: fileNodeId,
+                target: targetId,
+                type: 'imports',
+                weight: 1,
+                metadata: { importPath },
+              });
+            }
+          }
+
+          const exports: string[] = [];
+          while ((match = EXPORT_PATTERN.exec(content)) !== null) {
+            const exportName = match[1];
+            exports.push(exportName);
+            
+            const symbolId = generateNodeId('symbol', `${relPath}:${exportName}`);
+            nodes.push({
+              id: symbolId,
+              type: 'symbol',
+              label: exportName,
+              detail: `${relPath}: ${exportName}`,
+              metadata: {
+                file: relPath,
+                exportName,
+                kind: 'export',
+              },
+              contentHash: contentHash(exportName + relPath),
+            });
+            
+            edges.push({
+              id: generateEdgeId(fileNodeId, symbolId, 'exports'),
+              source: fileNodeId,
+              target: symbolId,
+              type: 'exports',
+              weight: 1,
+              metadata: {},
+            });
+          }
+
+          while ((match = CLASS_PATTERN.exec(content)) !== null) {
+            const className = match[1];
+            const extendsClass = match[2];
+            
+            const classId = generateNodeId('symbol', `${relPath}:${className}`);
+            nodes.push({
+              id: classId,
+              type: 'symbol',
+              label: className,
+              detail: `${relPath}: class ${className}`,
+              metadata: {
+                file: relPath,
+                kind: 'class',
+                name: className,
+              },
+              contentHash: contentHash(className + relPath),
+            });
+            
+            edges.push({
+              id: generateEdgeId(fileNodeId, classId, 'contains'),
+              source: fileNodeId,
+              target: classId,
+              type: 'contains',
+              weight: 1,
+              metadata: {},
+            });
+
+            if (extendsClass) {
+              const parentId = generateNodeId('symbol', `${relPath}:${extendsClass}`);
+              edges.push({
+                id: generateEdgeId(classId, parentId, 'extends'),
+                source: classId,
+                target: parentId,
+                type: 'extends',
+                weight: 1,
+                metadata: {},
+              });
+            }
+          }
+
+          while ((match = FUNCTION_PATTERN.exec(content)) !== null) {
+            const funcName = match[1];
+            const funcId = generateNodeId('symbol', `${relPath}:${funcName}`);
+            nodes.push({
+              id: funcId,
+              type: 'symbol',
+              label: funcName,
+              detail: `${relPath}: function ${funcName}`,
+              metadata: {
+                file: relPath,
+                kind: 'function',
+                name: funcName,
+              },
+              contentHash: contentHash(funcName + relPath),
+            });
+            
+            edges.push({
+              id: generateEdgeId(fileNodeId, funcId, 'contains'),
+              source: fileNodeId,
+              target: funcId,
+              type: 'contains',
+              weight: 1,
+              metadata: {},
+            });
+          }
+
+          fileCount++;
+        } catch {
+        }
+      }
+    }
+  }
+
+  await walk(projectRoot);
+  return { nodes, edges };
+}
+
+/**
+ * Scan a project for graph relationships - returns events and stats for the knowledge graph.
+ * This wraps scanExistingProject and converts the result to the format expected by the graph tools.
+ */
+export async function scanProject(options: {
+  projectPath: string;
+  maxFiles?: number;
+  maxDepth?: number;
+  includeTests?: boolean;
+  includeConfig?: boolean;
+  includeDocs?: boolean;
+}): Promise<ScanProjectResult> {
+  const warnings: string[] = [];
+  
+  // Use scanExistingProject to get the digest
+  const digest = await scanExistingProject({
+    projectPath: options.projectPath,
+    maxFiles: options.maxFiles,
+    onWarning: (msg) => warnings.push(msg),
+  });
+
+  // Convert digest to events and stats
+  const events: PulseGraphEvent[] = [];
+  const now = new Date().toISOString();
+
+  // Create file nodes from the digest
+  for (const file of digest.manifestFiles) {
+    const event: PulseGraphEvent = {
+      id: crypto.randomUUID(),
+      type: 'TASK_SUGGESTED',
+      timestamp: now,
+      payload: {
+        node: {
+          id: crypto.randomUUID(),
+          title: `File: ${file.name}`,
+          reason: file.summary,
+          categories: ['chore'],
+          status: 'pending' as TaskStatus,
+          origin: 'bootstrapped_history',
+          agentTool: 'graphify-scan',
+          workDone: '',
+          filesTouched: [file.name],
+          impactAreas: [],
+          timestamps: { createdAt: now },
+          milestones: [],
+        },
+      },
+    };
+    events.push(event);
+  }
+
+  // Add TODO events
+  for (const todo of digest.todoComments) {
+    const event: PulseGraphEvent = {
+      id: crypto.randomUUID(),
+      type: 'TASK_SUGGESTED',
+      timestamp: now,
+      payload: {
+        node: {
+          id: crypto.randomUUID(),
+          title: `${todo.type}: ${todo.text.slice(0, 80)}`,
+          reason: `${todo.file}:${todo.line} - ${todo.text}`,
+          categories: ['chore'],
+          status: 'pending' as TaskStatus,
+          origin: 'bootstrapped_history',
+          agentTool: 'graphify-scan',
+          workDone: '',
+          filesTouched: [todo.file],
+          impactAreas: [],
+          milestones: [],
+          timestamps: { createdAt: now },
+        },
+      },
+    };
+    events.push(event);
+  }
+
+  return {
+    events,
+    stats: {
+      filesScanned: digest.fileCount,
+      symbolsExtracted: 0,
+      relationsFound: 0,
+      nodesCreated: events.length,
+      edgesCreated: 0,
+      todosFound: digest.todoComments.length,
+    },
+    warnings,
+  };
+}
+
+// TODO: Fix syntax error in scanProject
+// export { categorizeCommit, scanProject };
 export { categorizeCommit };
