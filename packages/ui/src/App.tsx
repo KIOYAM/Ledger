@@ -14,6 +14,7 @@ import { useGraphData } from './lib/useGraphData';
 import { apiPost } from './lib/api';
 import type { KnowledgeGraph, KnowledgeNode, KnowledgeEdge, GraphFilterState, Viewport } from './types';
 import { DEFAULT_FILTER_STATE } from './lib/graph-utils';
+import { layoutForce, layoutHierarchical, layoutCluster } from './lib/graph-utils';
 
 type TabId = 'flow' | 'kanban' | 'timeline' | 'connectors' | 'workspace' | 'graph';
 
@@ -82,6 +83,39 @@ export default function App() {
         });
       });
       
+      // Apply layout to position nodes
+      const nodesArray = Array.from(nodes.values());
+      const edgesArray = Array.from(edges.values());
+      const viewportWidth = 1200;
+      const viewportHeight = 800;
+      
+      let positions: Map<string, { x: number; y: number }>;
+      
+      switch (graphLayout) {
+        case 'force':
+          positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+          break;
+        case 'hierarchical':
+          positions = layoutHierarchical(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+          break;
+        case 'circular':
+          // Use force layout as fallback for circular
+          positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+          break;
+        case 'cluster':
+        default:
+          positions = layoutCluster(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+          break;
+      }
+      
+      // Apply positions to nodes
+      positions.forEach((pos, nodeId) => {
+        const node = nodes.get(nodeId);
+        if (node) {
+          nodes.set(nodeId, { ...node, position: pos });
+        }
+      });
+      
       setGraphData({
         nodes,
         edges,
@@ -95,7 +129,7 @@ export default function App() {
         },
       });
     }
-  }, [tab, data]);
+  }, [tab, data, graphLayout]);
 
   const selected = useMemo(
     () => (selectedId ? data?.nodes.find((node) => node.id === selectedId) ?? null : null),
