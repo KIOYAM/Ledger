@@ -1,0 +1,1065 @@
+{
+  "project": {
+    "name": "pulsegraph",
+    "rootPath": "D:\\Kannan-Projects\\ledger",
+    "scopeSummary": "\"pulsegraph\" is a TypeScript / Vitest project with 118 files (21732 LOC scanned) across packages (108), scripts (2), .github (1), bin (1). Primary file types: .ts ×62, .tsx ×22, .js ×2, .mjs ×1. Recent history: 17 commit(s), latest \"feat: Complete Graphify-style Knowledge Node Engine UI/UX improvements\" (2026-12-06T11:53:05+05:30). Tests present (11 test file(s)). 6 TODO/FIXME marker(s) found.",
+    "techStack": [
+      "TypeScript",
+      "Vitest"
+    ],
+    "attachedAt": "2026-12-06T06:55:49.896Z",
+    "bootstrapped": true
+  },
+  "nodes": [
+    {
+      "id": "a59cc0b8-e98d-490c-bff0-bb1a3bb71b37",
+      "title": "Build PulseGraph MCP: proof-gated agent memory, dashboard and connectors",
+      "reason": "Historical commit b8848fc7 by Kannan (2026-12-05T22:42:21+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "122 file(s) changed, +21556/-0.",
+      "filesTouched": [
+        ".claude/CLAUDE.md",
+        ".claude/skills/find-skills/SKILL.md",
+        ".claude/skills/graphify/.graphify_version",
+        ".claude/skills/graphify/SKILL.md",
+        ".claude/skills/graphify/references/add-watch.md",
+        ".claude/skills/graphify/references/exports.md",
+        ".claude/skills/graphify/references/extraction-spec.md",
+        ".claude/skills/graphify/references/github-and-merge.md",
+        ".claude/skills/graphify/references/hooks.md",
+        ".claude/skills/graphify/references/query.md",
+        ".claude/skills/graphify/references/transcribe.md",
+        ".claude/skills/graphify/references/update.md",
+        ".claude/skills/gsap/SKILL.md",
+        ".claude/skills/h3-prompt-writing/SKILL.md",
+        ".claude/skills/h3-prompt-writing/agents/openai.yaml",
+        ".claude/skills/h3-prompt-writing/references/base-en.txt",
+        ".claude/skills/h3-prompt-writing/references/ref-en.txt",
+        ".claude/skills/lenis/SKILL.md",
+        ".claude/skills/react-bits/SKILL.md",
+        ".claude/skills/refero-design/SKILL.md",
+        ".freebuff/config.json",
+        ".gitignore",
+        ".opencode/config.json",
+        ".opencode/skills/find-skills/SKILL.md",
+        ".opencode/skills/graphify/.graphify_version",
+        ".opencode/skills/graphify/SKILL.md",
+        ".opencode/skills/graphify/references/add-watch.md",
+        ".opencode/skills/graphify/references/exports.md",
+        ".opencode/skills/graphify/references/extraction-spec.md",
+        ".opencode/skills/graphify/references/github-and-merge.md",
+        ".opencode/skills/graphify/references/hooks.md",
+        ".opencode/skills/graphify/references/query.md",
+        ".opencode/skills/graphify/references/transcribe.md",
+        ".opencode/skills/graphify/references/update.md",
+        ".opencode/skills/gsap/SKILL.md",
+        ".opencode/skills/h3-prompt-writing/SKILL.md",
+        ".opencode/skills/h3-prompt-writing/agents/openai.yaml",
+        ".opencode/skills/h3-prompt-writing/references/base-en.txt",
+        ".opencode/skills/h3-prompt-writing/references/ref-en.txt",
+        ".opencode/skills/lenis/SKILL.md",
+        ".opencode/skills/react-bits/SKILL.md",
+        ".opencode/skills/refero-design/SKILL.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "bin/pulsegraph.mjs",
+        "package-lock.json",
+        "package.json",
+        "packages/cli/package.json",
+        "packages/cli/src/args.ts"
+      ],
+      "impactAreas": [
+        ".claude",
+        ".freebuff",
+        "root files",
+        ".opencode",
+        "md files",
+        "bin"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-05T22:42:21+05:30",
+        "startedAt": "2026-12-05T22:42:21+05:30",
+        "completedAt": "2026-12-05T22:42:21+05:30",
+        "pushedAt": "2026-12-05T22:42:21+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit b8848fc7 — Build PulseGraph MCP: proof-gated agent memory, dashboard and connectors",
+        "commandOrHash": "b8848fc7d4a7c3f7dde1547741508379902d4c61dbbe2f21a3e808ba9eacbccc",
+        "rawEvidence": "commit b8848fc7d4a7c3f7dde1547741508379902d4c61dbbe2f21a3e808ba9eacbccc\nKannan on 2026-12-05T22:42:21+05:30\n122 file(s) changed, +21556/-0\nfiles: .claude/CLAUDE.md, .claude/skills/find-skills/SKILL.md, .claude/skills/graphify/.graphify_version, .claude/skills/graphify/SKILL.md, .claude/skills/graphify/references/add-watch.md, .claude/skills/graphify/references/exports.md, .claude/skills/graphify/references/extraction-spec.md, .claude/skills/graphify/references/github-and-merge.md"
+      }
+    },
+    {
+      "id": "3b1f8ad6-7fff-4270-96d5-70d7386f738f",
+      "title": "Report passphrase validation errors without a stack trace",
+      "reason": "Historical commit 0e639fef by Kannan (2026-12-05T22:44:15+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "1 file(s) changed, +14/-3.",
+      "filesTouched": [
+        "packages/cli/src/commands/passphrase.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-05T22:44:15+05:30",
+        "startedAt": "2026-12-05T22:44:15+05:30",
+        "completedAt": "2026-12-05T22:44:15+05:30",
+        "pushedAt": "2026-12-05T22:44:15+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 0e639fef — Report passphrase validation errors without a stack trace",
+        "commandOrHash": "0e639fefa61c835c378faff54d28febedd1c440687d26c8501dad8f22fe9d3ac",
+        "rawEvidence": "commit 0e639fefa61c835c378faff54d28febedd1c440687d26c8501dad8f22fe9d3ac\nKannan on 2026-12-05T22:44:15+05:30\n1 file(s) changed, +14/-3\nfiles: packages/cli/src/commands/passphrase.ts"
+      }
+    },
+    {
+      "id": "3fbf404a-4e2b-4128-ba61-a68f0e669b09",
+      "title": "Track milestones per task and refuse completions that never started",
+      "reason": "Historical commit c6da78c3 by Kannan (2026-12-05T23:51:59+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "5 file(s) changed, +464/-0.",
+      "filesTouched": [
+        "packages/core/src/schemas.ts",
+        "packages/core/src/storage.ts",
+        "packages/mcp-server/src/tools.ts",
+        "packages/server/src/server.ts",
+        "packages/server/src/workspace.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-05T23:51:59+05:30",
+        "startedAt": "2026-12-05T23:51:59+05:30",
+        "completedAt": "2026-12-05T23:51:59+05:30",
+        "pushedAt": "2026-12-05T23:51:59+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit c6da78c3 — Track milestones per task and refuse completions that never started",
+        "commandOrHash": "c6da78c3fa305aad01487c484a5da4241daa2ebced9fca80fb3e395ef3e92479",
+        "rawEvidence": "commit c6da78c3fa305aad01487c484a5da4241daa2ebced9fca80fb3e395ef3e92479\nKannan on 2026-12-05T23:51:59+05:30\n5 file(s) changed, +464/-0\nfiles: packages/core/src/schemas.ts, packages/core/src/storage.ts, packages/mcp-server/src/tools.ts, packages/server/src/server.ts, packages/server/src/workspace.ts"
+      }
+    },
+    {
+      "id": "9754473d-e1cf-4ba5-b412-e6c1b09ae91b",
+      "title": "Discover and inject the PulseGraph skill per project or machine-wide",
+      "reason": "Historical commit dea3fd99 by Kannan (2026-12-05T23:51:59+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "3 file(s) changed, +266/-2.",
+      "filesTouched": [
+        "packages/connectors/src/index.ts",
+        "packages/connectors/src/skill.ts",
+        "packages/connectors/src/skills.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-05T23:51:59+05:30",
+        "startedAt": "2026-12-05T23:51:59+05:30",
+        "completedAt": "2026-12-05T23:51:59+05:30",
+        "pushedAt": "2026-12-05T23:51:59+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit dea3fd99 — Discover and inject the PulseGraph skill per project or machine-wide",
+        "commandOrHash": "dea3fd995c762a5529825a4eb942167a3c373fde488fbceee459dfe19d1f78fb",
+        "rawEvidence": "commit dea3fd995c762a5529825a4eb942167a3c373fde488fbceee459dfe19d1f78fb\nKannan on 2026-12-05T23:51:59+05:30\n3 file(s) changed, +266/-2\nfiles: packages/connectors/src/index.ts, packages/connectors/src/skill.ts, packages/connectors/src/skills.ts"
+      }
+    },
+    {
+      "id": "f834a39a-44d0-4dfe-8a72-c2ef0640d812",
+      "title": "Add theme variants, skills panel, workspace view and a folder entry point",
+      "reason": "Historical commit 720d2a4a by Kannan (2026-12-05T23:51:59+05:30).",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "24 file(s) changed, +2523/-660.",
+      "filesTouched": [
+        "package-lock.json",
+        "packages/ui/index.html",
+        "packages/ui/package.json",
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/components/Connectors.tsx",
+        "packages/ui/src/components/Header.tsx",
+        "packages/ui/src/components/Kanban.tsx",
+        "packages/ui/src/components/NeuralFlow.tsx",
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/components/Progress.tsx",
+        "packages/ui/src/components/SkillsPanel.tsx",
+        "packages/ui/src/components/States.tsx",
+        "packages/ui/src/components/TaskNodeCard.tsx",
+        "packages/ui/src/components/ThemeMenu.tsx",
+        "packages/ui/src/components/Timeline.tsx",
+        "packages/ui/src/components/Workspace.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/src/lib/layout.ts",
+        "packages/ui/src/lib/progress.ts",
+        "packages/ui/src/lib/theme.ts",
+        "packages/ui/src/main.tsx",
+        "packages/ui/src/types.ts",
+        "packages/ui/tailwind.config.js",
+        "scripts/demo.ts"
+      ],
+      "impactAreas": [
+        "json files",
+        "packages",
+        "scripts"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-05T23:51:59+05:30",
+        "startedAt": "2026-12-05T23:51:59+05:30",
+        "completedAt": "2026-12-05T23:51:59+05:30",
+        "pushedAt": "2026-12-05T23:51:59+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 720d2a4a — Add theme variants, skills panel, workspace view and a folder entry point",
+        "commandOrHash": "720d2a4a411c6dc78ba76b1903c3ba35fbdcff99c5c1a3d46a9effe4f6cc1edc",
+        "rawEvidence": "commit 720d2a4a411c6dc78ba76b1903c3ba35fbdcff99c5c1a3d46a9effe4f6cc1edc\nKannan on 2026-12-05T23:51:59+05:30\n24 file(s) changed, +2523/-660\nfiles: package-lock.json, packages/ui/index.html, packages/ui/package.json, packages/ui/src/App.tsx, packages/ui/src/components/Connectors.tsx, packages/ui/src/components/Header.tsx, packages/ui/src/components/Kanban.tsx, packages/ui/src/components/NeuralFlow.tsx"
+      }
+    },
+    {
+      "id": "b70763cb-d107-4829-a4fa-d6c74783ef55",
+      "title": "Default to a light surface and stop the drawer changing views",
+      "reason": "Historical commit eb214e96 by Kannan (2026-12-06T00:08:37+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "8 file(s) changed, +223/-119.",
+      "filesTouched": [
+        "packages/ui/index.html",
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/components/Connectors.tsx",
+        "packages/ui/src/components/Kanban.tsx",
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/components/ThemeMenu.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/src/lib/theme.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:08:37+05:30",
+        "startedAt": "2026-12-06T00:08:37+05:30",
+        "completedAt": "2026-12-06T00:08:37+05:30",
+        "pushedAt": "2026-12-06T00:08:37+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit eb214e96 — Default to a light surface and stop the drawer changing views",
+        "commandOrHash": "eb214e96c42ac779343fcd65e6147b78d820bdf00cd1d79d1b08b12fa8928327",
+        "rawEvidence": "commit eb214e96c42ac779343fcd65e6147b78d820bdf00cd1d79d1b08b12fa8928327\nKannan on 2026-12-06T00:08:37+05:30\n8 file(s) changed, +223/-119\nfiles: packages/ui/index.html, packages/ui/src/App.tsx, packages/ui/src/components/Connectors.tsx, packages/ui/src/components/Kanban.tsx, packages/ui/src/components/NodeDrawer.tsx, packages/ui/src/components/ThemeMenu.tsx, packages/ui/src/index.css, packages/ui/src/lib/theme.ts"
+      }
+    },
+    {
+      "id": "7a23a1ff-128a-4758-b17a-640f8b39d987",
+      "title": "Install design audit skills and remove the tells they flag",
+      "reason": "Historical commit efa0ea0e by Kannan (2026-12-06T00:31:53+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "347 file(s) changed, +81613/-33.",
+      "filesTouched": [
+        ".claude/skills/audit/SKILL.md",
+        ".claude/skills/bolder/SKILL.md",
+        ".claude/skills/craft/SKILL.md",
+        ".claude/skills/critique/SKILL.md",
+        ".claude/skills/delight/SKILL.md",
+        ".claude/skills/distill/SKILL.md",
+        ".claude/skills/flawless-ui-ux/SKILL.md",
+        ".claude/skills/flawless-ui-ux/agents/openai.yaml",
+        ".claude/skills/flawless-ui-ux/assets/context/design.md",
+        ".claude/skills/flawless-ui-ux/assets/context/product.md",
+        ".claude/skills/flawless-ui-ux/assets/examples/cafe.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/collection.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/comparison.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/finance.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/form.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/index.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/inquiry.flow.json",
+        ".claude/skills/flawless-ui-ux/assets/examples/native/ReadingList.kt",
+        ".claude/skills/flawless-ui-ux/assets/examples/native/ReadingList.swift",
+        ".claude/skills/flawless-ui-ux/assets/examples/queue.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/reading.html",
+        ".claude/skills/flawless-ui-ux/assets/examples/serve.mjs",
+        ".claude/skills/flawless-ui-ux/assets/examples/shared.css",
+        ".claude/skills/flawless-ui-ux/assets/examples/shared.js",
+        ".claude/skills/flawless-ui-ux/assets/examples/software.html",
+        ".claude/skills/flawless-ui-ux/references/android.md",
+        ".claude/skills/flawless-ui-ux/references/anti-slop.md",
+        ".claude/skills/flawless-ui-ux/references/calibration.md",
+        ".claude/skills/flawless-ui-ux/references/charts.md",
+        ".claude/skills/flawless-ui-ux/references/color.md",
+        ".claude/skills/flawless-ui-ux/references/copy.md",
+        ".claude/skills/flawless-ui-ux/references/craft.md",
+        ".claude/skills/flawless-ui-ux/references/design-studies.md",
+        ".claude/skills/flawless-ui-ux/references/desktop.md",
+        ".claude/skills/flawless-ui-ux/references/direction.md",
+        ".claude/skills/flawless-ui-ux/references/forms.md",
+        ".claude/skills/flawless-ui-ux/references/init.md",
+        ".claude/skills/flawless-ui-ux/references/inspection.md",
+        ".claude/skills/flawless-ui-ux/references/interaction.md",
+        ".claude/skills/flawless-ui-ux/references/ios.md",
+        ".claude/skills/flawless-ui-ux/references/layout.md",
+        ".claude/skills/flawless-ui-ux/references/motion.md",
+        ".claude/skills/flawless-ui-ux/references/native-studies.md",
+        ".claude/skills/flawless-ui-ux/references/performance.md",
+        ".claude/skills/flawless-ui-ux/references/product-studies.md",
+        ".claude/skills/flawless-ui-ux/references/project-context.md",
+        ".claude/skills/flawless-ui-ux/references/review.md",
+        ".claude/skills/flawless-ui-ux/references/service-studies.md",
+        ".claude/skills/flawless-ui-ux/references/states.md",
+        ".claude/skills/flawless-ui-ux/references/structure.md"
+      ],
+      "impactAreas": [
+        ".claude"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:31:53+05:30",
+        "startedAt": "2026-12-06T00:31:53+05:30",
+        "completedAt": "2026-12-06T00:31:53+05:30",
+        "pushedAt": "2026-12-06T00:31:53+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit efa0ea0e — Install design audit skills and remove the tells they flag",
+        "commandOrHash": "efa0ea0e6dd99bf700935f15bdcd2d75bbeeb708a048d064e006b63a7e959875",
+        "rawEvidence": "commit efa0ea0e6dd99bf700935f15bdcd2d75bbeeb708a048d064e006b63a7e959875\nKannan on 2026-12-06T00:31:53+05:30\n347 file(s) changed, +81613/-33\nfiles: .claude/skills/audit/SKILL.md, .claude/skills/bolder/SKILL.md, .claude/skills/craft/SKILL.md, .claude/skills/critique/SKILL.md, .claude/skills/delight/SKILL.md, .claude/skills/distill/SKILL.md, .claude/skills/flawless-ui-ux/SKILL.md, .claude/skills/flawless-ui-ux/agents/openai.yaml"
+      }
+    },
+    {
+      "id": "38324f82-d1e7-4a77-ad44-8c5883865c95",
+      "title": "Give the dashboard its own type, mark and purposeful motion",
+      "reason": "Historical commit bc1e0575 by Kannan (2026-12-06T00:51:51+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "17 file(s) changed, +563/-31.",
+      "filesTouched": [
+        "packages/ui/index.html",
+        "packages/ui/public/fonts/instrument-sans-latin-400-normal.woff2",
+        "packages/ui/public/fonts/instrument-sans-latin-500-normal.woff2",
+        "packages/ui/public/fonts/instrument-sans-latin-600-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-400-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-500-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-600-normal.woff2",
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/components/CommandPalette.tsx",
+        "packages/ui/src/components/Header.tsx",
+        "packages/ui/src/components/Kanban.tsx",
+        "packages/ui/src/components/Mark.tsx",
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/src/lib/format.ts",
+        "packages/ui/src/lib/meta.ts",
+        "packages/ui/tailwind.config.js"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:51:51+05:30",
+        "startedAt": "2026-12-06T00:51:51+05:30",
+        "completedAt": "2026-12-06T00:51:51+05:30",
+        "pushedAt": "2026-12-06T00:51:51+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit bc1e0575 — Give the dashboard its own type, mark and purposeful motion",
+        "commandOrHash": "bc1e0575a555b33626d4569b04c4c3b83caee1aca07d7b5a8923f003d7f595fb",
+        "rawEvidence": "commit bc1e0575a555b33626d4569b04c4c3b83caee1aca07d7b5a8923f003d7f595fb\nKannan on 2026-12-06T00:51:51+05:30\n17 file(s) changed, +563/-31\nfiles: packages/ui/index.html, packages/ui/public/fonts/instrument-sans-latin-400-normal.woff2, packages/ui/public/fonts/instrument-sans-latin-500-normal.woff2, packages/ui/public/fonts/instrument-sans-latin-600-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-400-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-500-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-600-normal.woff2, packages/ui/src/App.tsx"
+      }
+    },
+    {
+      "id": "01029553-da5a-4f40-8616-81df81988826",
+      "title": "feat(option-a): truthful progress, milestone updates, workspace freshness, replay performance",
+      "reason": "Historical commit 06b1a8d7 by Kannan (2026-12-06T00:51:53+05:30).",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "25 file(s) changed, +925/-89.",
+      "filesTouched": [
+        "packages/core/src/events.ts",
+        "packages/core/src/report.ts",
+        "packages/core/src/schemas.ts",
+        "packages/core/src/storage.ts",
+        "packages/core/test/storage.test.ts",
+        "packages/mcp-server/src/tools.ts",
+        "packages/mcp-server/test/tools.test.ts",
+        "packages/server/src/workspace.ts",
+        "packages/ui/index.html",
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/components/Connectors.tsx",
+        "packages/ui/src/components/Header.tsx",
+        "packages/ui/src/components/Kanban.tsx",
+        "packages/ui/src/components/NeuralFlow.tsx",
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/components/Progress.tsx",
+        "packages/ui/src/components/SkillsPanel.tsx",
+        "packages/ui/src/components/TaskNodeCard.tsx",
+        "packages/ui/src/components/Timeline.tsx",
+        "packages/ui/src/components/Workspace.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/src/lib/format.ts",
+        "packages/ui/src/lib/meta.ts",
+        "packages/ui/src/lib/progress.ts",
+        "packages/ui/tailwind.config.js"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:51:53+05:30",
+        "startedAt": "2026-12-06T00:51:53+05:30",
+        "completedAt": "2026-12-06T00:51:53+05:30",
+        "pushedAt": "2026-12-06T00:51:53+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 06b1a8d7 — feat(option-a): truthful progress, milestone updates, workspace freshness, replay performance",
+        "commandOrHash": "06b1a8d75569a472edae8c2a978f90289d438e3bd6486945d786fd9927fac002",
+        "rawEvidence": "commit 06b1a8d75569a472edae8c2a978f90289d438e3bd6486945d786fd9927fac002\nKannan on 2026-12-06T00:51:53+05:30\n25 file(s) changed, +925/-89\nfiles: packages/core/src/events.ts, packages/core/src/report.ts, packages/core/src/schemas.ts, packages/core/src/storage.ts, packages/core/test/storage.test.ts, packages/mcp-server/src/tools.ts, packages/mcp-server/test/tools.test.ts, packages/server/src/workspace.ts"
+      }
+    },
+    {
+      "id": "d4a0b6aa-2665-4b8e-82ca-366fd3104b5e",
+      "title": "Give the dashboard its own type, mark and purposeful motion",
+      "reason": "Historical commit 1bcf2d28 by Kannan (2026-12-06T00:51:51+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "14 file(s) changed, +269/-15.",
+      "filesTouched": [
+        "packages/ui/index.html",
+        "packages/ui/public/fonts/instrument-sans-latin-400-normal.woff2",
+        "packages/ui/public/fonts/instrument-sans-latin-500-normal.woff2",
+        "packages/ui/public/fonts/instrument-sans-latin-600-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-400-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-500-normal.woff2",
+        "packages/ui/public/fonts/jetbrains-mono-latin-600-normal.woff2",
+        "packages/ui/src/components/CommandPalette.tsx",
+        "packages/ui/src/components/Header.tsx",
+        "packages/ui/src/components/Kanban.tsx",
+        "packages/ui/src/components/Mark.tsx",
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/tailwind.config.js"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:51:51+05:30",
+        "startedAt": "2026-12-06T00:51:51+05:30",
+        "completedAt": "2026-12-06T00:51:51+05:30",
+        "pushedAt": "2026-12-06T00:51:51+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 1bcf2d28 — Give the dashboard its own type, mark and purposeful motion",
+        "commandOrHash": "1bcf2d28a2abb91bb32b3e289497da31de0f8ceeb695794940f091982d9fd09c",
+        "rawEvidence": "commit 1bcf2d28a2abb91bb32b3e289497da31de0f8ceeb695794940f091982d9fd09c\nKannan on 2026-12-06T00:51:51+05:30\n14 file(s) changed, +269/-15\nfiles: packages/ui/index.html, packages/ui/public/fonts/instrument-sans-latin-400-normal.woff2, packages/ui/public/fonts/instrument-sans-latin-500-normal.woff2, packages/ui/public/fonts/instrument-sans-latin-600-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-400-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-500-normal.woff2, packages/ui/public/fonts/jetbrains-mono-latin-600-normal.woff2, packages/ui/src/components/CommandPalette.tsx"
+      }
+    },
+    {
+      "id": "83c3a965-5b0e-47dc-acc5-8ad204dfcc67",
+      "title": "Merge branch 'feat/option-a-progress-truth'",
+      "reason": "Historical commit fc66a0c3 by Kannan (2026-12-06T00:57:59+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "0 file(s) changed, +0/-0.",
+      "filesTouched": [],
+      "impactAreas": [],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:57:59+05:30",
+        "startedAt": "2026-12-06T00:57:59+05:30",
+        "completedAt": "2026-12-06T00:57:59+05:30",
+        "pushedAt": "2026-12-06T00:57:59+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit fc66a0c3 — Merge branch 'feat/option-a-progress-truth'",
+        "commandOrHash": "fc66a0c3a6aea5a5aeecc86a56bf986d24382891cd7c334618be1e99e37674cd",
+        "rawEvidence": "commit fc66a0c3a6aea5a5aeecc86a56bf986d24382891cd7c334618be1e99e37674cd\nKannan on 2026-12-06T00:57:59+05:30\n0 file(s) changed, +0/-0"
+      }
+    },
+    {
+      "id": "b8c545a5-22e3-43b7-b459-32938856bea9",
+      "title": "Merge branch 'main' of https://github.com/KIOYAM/Ledger",
+      "reason": "Historical commit a10b8ff6 by Kannan (2026-12-06T00:58:57+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "0 file(s) changed, +0/-0.",
+      "filesTouched": [],
+      "impactAreas": [],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T00:58:57+05:30",
+        "startedAt": "2026-12-06T00:58:57+05:30",
+        "completedAt": "2026-12-06T00:58:57+05:30",
+        "pushedAt": "2026-12-06T00:58:57+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit a10b8ff6 — Merge branch 'main' of https://github.com/KIOYAM/Ledger",
+        "commandOrHash": "a10b8ff630df2e4af6c2e27e699e79e604bb48ad4d8b5e03f919cdcce3532280",
+        "rawEvidence": "commit a10b8ff630df2e4af6c2e27e699e79e604bb48ad4d8b5e03f919cdcce3532280\nKannan on 2026-12-06T00:58:57+05:30\n0 file(s) changed, +0/-0"
+      }
+    },
+    {
+      "id": "ed8cf3c7-55a9-488d-9db1-eaa1ff2687e3",
+      "title": "chore: mirror all 25 skills to OpenCode and register in FreeBuff config",
+      "reason": "Historical commit 4395c893 by Kannan (2026-12-06T01:04:49+05:30).",
+      "categories": [
+        "chore"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "332 file(s) changed, +81303/-2.",
+      "filesTouched": [
+        ".freebuff/config.json",
+        ".opencode/skills/audit/SKILL.md",
+        ".opencode/skills/bolder/SKILL.md",
+        ".opencode/skills/craft/SKILL.md",
+        ".opencode/skills/critique/SKILL.md",
+        ".opencode/skills/delight/SKILL.md",
+        ".opencode/skills/distill/SKILL.md",
+        ".opencode/skills/flawless-ui-ux/SKILL.md",
+        ".opencode/skills/flawless-ui-ux/agents/openai.yaml",
+        ".opencode/skills/flawless-ui-ux/assets/context/design.md",
+        ".opencode/skills/flawless-ui-ux/assets/context/product.md",
+        ".opencode/skills/flawless-ui-ux/assets/examples/cafe.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/collection.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/comparison.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/finance.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/form.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/index.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/inquiry.flow.json",
+        ".opencode/skills/flawless-ui-ux/assets/examples/native/ReadingList.kt",
+        ".opencode/skills/flawless-ui-ux/assets/examples/native/ReadingList.swift",
+        ".opencode/skills/flawless-ui-ux/assets/examples/queue.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/reading.html",
+        ".opencode/skills/flawless-ui-ux/assets/examples/serve.mjs",
+        ".opencode/skills/flawless-ui-ux/assets/examples/shared.css",
+        ".opencode/skills/flawless-ui-ux/assets/examples/shared.js",
+        ".opencode/skills/flawless-ui-ux/assets/examples/software.html",
+        ".opencode/skills/flawless-ui-ux/references/android.md",
+        ".opencode/skills/flawless-ui-ux/references/anti-slop.md",
+        ".opencode/skills/flawless-ui-ux/references/calibration.md",
+        ".opencode/skills/flawless-ui-ux/references/charts.md",
+        ".opencode/skills/flawless-ui-ux/references/color.md",
+        ".opencode/skills/flawless-ui-ux/references/copy.md",
+        ".opencode/skills/flawless-ui-ux/references/craft.md",
+        ".opencode/skills/flawless-ui-ux/references/design-studies.md",
+        ".opencode/skills/flawless-ui-ux/references/desktop.md",
+        ".opencode/skills/flawless-ui-ux/references/direction.md",
+        ".opencode/skills/flawless-ui-ux/references/forms.md",
+        ".opencode/skills/flawless-ui-ux/references/init.md",
+        ".opencode/skills/flawless-ui-ux/references/inspection.md",
+        ".opencode/skills/flawless-ui-ux/references/interaction.md",
+        ".opencode/skills/flawless-ui-ux/references/ios.md",
+        ".opencode/skills/flawless-ui-ux/references/layout.md",
+        ".opencode/skills/flawless-ui-ux/references/motion.md",
+        ".opencode/skills/flawless-ui-ux/references/native-studies.md",
+        ".opencode/skills/flawless-ui-ux/references/performance.md",
+        ".opencode/skills/flawless-ui-ux/references/product-studies.md",
+        ".opencode/skills/flawless-ui-ux/references/project-context.md",
+        ".opencode/skills/flawless-ui-ux/references/review.md",
+        ".opencode/skills/flawless-ui-ux/references/service-studies.md",
+        ".opencode/skills/flawless-ui-ux/references/states.md"
+      ],
+      "impactAreas": [
+        ".freebuff",
+        ".opencode"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T01:04:49+05:30",
+        "startedAt": "2026-12-06T01:04:49+05:30",
+        "completedAt": "2026-12-06T01:04:49+05:30",
+        "pushedAt": "2026-12-06T01:04:49+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 4395c893 — chore: mirror all 25 skills to OpenCode and register in FreeBuff config",
+        "commandOrHash": "4395c893a93587492d8df0da3e12b308c9fc2e0edd9a09390f8935c3ce8c5483",
+        "rawEvidence": "commit 4395c893a93587492d8df0da3e12b308c9fc2e0edd9a09390f8935c3ce8c5483\nKannan on 2026-12-06T01:04:49+05:30\n332 file(s) changed, +81303/-2\nfiles: .freebuff/config.json, .opencode/skills/audit/SKILL.md, .opencode/skills/bolder/SKILL.md, .opencode/skills/craft/SKILL.md, .opencode/skills/critique/SKILL.md, .opencode/skills/delight/SKILL.md, .opencode/skills/distill/SKILL.md, .opencode/skills/flawless-ui-ux/SKILL.md"
+      }
+    },
+    {
+      "id": "21edcf46-1414-47e9-a597-1e26cb32dd47",
+      "title": "Replace ProgressBar with integrated TaskProgressCard; add cn helper; knit milestone cards into the drawer",
+      "reason": "Historical commit 5a97b129 by Kannan (2026-12-06T01:05:17+05:30).",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "3 file(s) changed, +213/-55.",
+      "filesTouched": [
+        "packages/ui/src/components/NodeDrawer.tsx",
+        "packages/ui/src/components/TaskProgressCard.tsx",
+        "packages/ui/src/lib/cn.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T01:05:17+05:30",
+        "startedAt": "2026-12-06T01:05:17+05:30",
+        "completedAt": "2026-12-06T01:05:17+05:30",
+        "pushedAt": "2026-12-06T01:05:17+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 5a97b129 — Replace ProgressBar with integrated TaskProgressCard; add cn helper; knit milestone cards into the drawer",
+        "commandOrHash": "5a97b1294db7b75acae1f014b7babfdfa2e74462c2d8e262b0e4f6da993ce199",
+        "rawEvidence": "commit 5a97b1294db7b75acae1f014b7babfdfa2e74462c2d8e262b0e4f6da993ce199\nKannan on 2026-12-06T01:05:17+05:30\n3 file(s) changed, +213/-55\nfiles: packages/ui/src/components/NodeDrawer.tsx, packages/ui/src/components/TaskProgressCard.tsx, packages/ui/src/lib/cn.ts"
+      }
+    },
+    {
+      "id": "1a90d496-eebc-4523-93c5-b6d1adcc45bc",
+      "title": "feat: Graphify-style Knowledge Node Engine for PulseGraph",
+      "reason": "Historical commit 3c15cfbc by Kannan (2026-12-06T10:01:38+05:30).",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "47 file(s) changed, +10951/-268.",
+      "filesTouched": [
+        ".design/references.json",
+        ".github/hooks/pre-tool-audit.json",
+        ".opencode/agents/anti-slop-reviewer.md",
+        ".opencode/agents/code-reviewer.md",
+        ".opencode/agents/documentation-writer.md",
+        ".opencode/agents/mcp-tool-developer.md",
+        ".opencode/agents/performance-auditor.md",
+        ".opencode/agents/skill-chainer.md",
+        ".opencode/agents/skill-iterator.md",
+        ".opencode/agents/skill-orchestrator.md",
+        ".opencode/agents/skill-picker.md",
+        ".opencode/agents/test-writer.md",
+        ".opencode/agents/ui-designer.md",
+        ".opencode/plugins/skill-chain-hook.ts",
+        "AGENTS.md",
+        "package-lock.json",
+        "package.json",
+        "packages/core/src/events.ts",
+        "packages/core/src/graph-engine.ts",
+        "packages/core/src/index.ts",
+        "packages/core/src/scanner.ts",
+        "packages/core/src/schemas.ts",
+        "packages/core/src/storage.ts",
+        "packages/core/test/graph-engine.test.ts",
+        "packages/mcp-server/src/tools.ts",
+        "packages/mcp-server/test/graph-tools.test.ts",
+        "packages/mcp-server/test/tools.test.ts",
+        "packages/server/src/graph-endpoints.ts",
+        "packages/server/src/server.ts",
+        "packages/tokens/package.json",
+        "packages/tokens/src/design-tokens.json",
+        "packages/tokens/src/graph-tokens.css",
+        "packages/tokens/src/index.ts",
+        "packages/tokens/src/tailwind-config.ts",
+        "packages/tokens/src/typeset.ts",
+        "packages/tokens/tsconfig.json",
+        "packages/tokens/tsup.config.ts",
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/components/GraphEdge.tsx",
+        "packages/ui/src/components/GraphFilterBar.tsx",
+        "packages/ui/src/components/GraphLegend.tsx",
+        "packages/ui/src/components/GraphNode.tsx",
+        "packages/ui/src/components/GraphView.tsx",
+        "packages/ui/src/index.css",
+        "packages/ui/src/lib/graph-utils.ts",
+        "packages/ui/src/types.ts",
+        "packages/ui/tailwind.config.js"
+      ],
+      "impactAreas": [
+        ".design",
+        ".github",
+        ".opencode",
+        "md files",
+        "json files",
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T10:01:38+05:30",
+        "startedAt": "2026-12-06T10:01:38+05:30",
+        "completedAt": "2026-12-06T10:01:38+05:30",
+        "pushedAt": "2026-12-06T10:01:38+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 3c15cfbc — feat: Graphify-style Knowledge Node Engine for PulseGraph",
+        "commandOrHash": "3c15cfbcbbb63ad6d01a7cc2e556afab063d5a2cebd6adcc69d7d487cd47a3bc",
+        "rawEvidence": "commit 3c15cfbcbbb63ad6d01a7cc2e556afab063d5a2cebd6adcc69d7d487cd47a3bc\nKannan on 2026-12-06T10:01:38+05:30\n47 file(s) changed, +10951/-268\nfiles: .design/references.json, .github/hooks/pre-tool-audit.json, .opencode/agents/anti-slop-reviewer.md, .opencode/agents/code-reviewer.md, .opencode/agents/documentation-writer.md, .opencode/agents/mcp-tool-developer.md, .opencode/agents/performance-auditor.md, .opencode/agents/skill-chainer.md"
+      }
+    },
+    {
+      "id": "fa959bbf-e1b2-4309-9957-d678299f78a6",
+      "title": "fix: Apply layout positions to graph nodes in GraphView",
+      "reason": "Historical commit cbb658e9 by Kannan (2026-12-06T11:26:31+05:30).",
+      "categories": [
+        "bugfix"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "1 file(s) changed, +35/-1.",
+      "filesTouched": [
+        "packages/ui/src/App.tsx"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T11:26:31+05:30",
+        "startedAt": "2026-12-06T11:26:31+05:30",
+        "completedAt": "2026-12-06T11:26:31+05:30",
+        "pushedAt": "2026-12-06T11:26:31+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit cbb658e9 — fix: Apply layout positions to graph nodes in GraphView",
+        "commandOrHash": "cbb658e910bb0ca9eb5199594f8371513ec4577baa0bb647a5524f03376b03f3",
+        "rawEvidence": "commit cbb658e910bb0ca9eb5199594f8371513ec4577baa0bb647a5524f03376b03f3\nKannan on 2026-12-06T11:26:31+05:30\n1 file(s) changed, +35/-1\nfiles: packages/ui/src/App.tsx"
+      }
+    },
+    {
+      "id": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "title": "feat: Complete Graphify-style Knowledge Node Engine UI/UX improvements",
+      "reason": "Historical commit 3b44e2b1 by Kannan (2026-12-06T11:53:05+05:30).",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "completed",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "6 file(s) changed, +404/-264.",
+      "filesTouched": [
+        "packages/ui/src/components/GraphEdge.tsx",
+        "packages/ui/src/components/GraphFilterBar.tsx",
+        "packages/ui/src/components/GraphLegend.tsx",
+        "packages/ui/src/components/GraphNode.tsx",
+        "packages/ui/src/components/GraphView.tsx",
+        "packages/ui/src/lib/graph-utils.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T11:53:05+05:30",
+        "startedAt": "2026-12-06T11:53:05+05:30",
+        "completedAt": "2026-12-06T11:53:05+05:30",
+        "pushedAt": "2026-12-06T11:53:05+05:30"
+      },
+      "proof": {
+        "verified": true,
+        "proofType": "git_commit",
+        "summary": "Commit 3b44e2b1 — feat: Complete Graphify-style Knowledge Node Engine UI/UX improvements",
+        "commandOrHash": "3b44e2b11168efa490943f7101aad2c93067d8e7c2756a25704197e79a112f5a",
+        "rawEvidence": "commit 3b44e2b11168efa490943f7101aad2c93067d8e7c2756a25704197e79a112f5a\nKannan on 2026-12-06T11:53:05+05:30\n6 file(s) changed, +404/-264\nfiles: packages/ui/src/components/GraphEdge.tsx, packages/ui/src/components/GraphFilterBar.tsx, packages/ui/src/components/GraphLegend.tsx, packages/ui/src/components/GraphNode.tsx, packages/ui/src/components/GraphView.tsx, packages/ui/src/lib/graph-utils.ts"
+      }
+    },
+    {
+      "id": "fc6e7719-49fe-4f0f-aa3c-ce71066cf4d0",
+      "title": "Resolve TODO in scanner.ts",
+      "reason": "2 marker(s) in packages/core/src/scanner.ts: TODO@533 /FIXME sweep with a LOC estimate. | TODO@981 Fix syntax error in scanProject",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "pending",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "",
+      "filesTouched": [
+        "packages/core/src/scanner.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T06:39:20.015Z"
+      }
+    },
+    {
+      "id": "a5768f49-fcce-47dc-8663-1f4bc85edf32",
+      "title": "Resolve TODO/FIXME in scanner.test.ts",
+      "reason": "2 marker(s) in packages/core/test/scanner.test.ts: TODO@53 support multi-currency', | FIXME@67 rounding\\n  return items.reduce((sum, item) => sum + item, 0);\\n}\\n',",
+      "categories": [
+        "bugfix"
+      ],
+      "status": "pending",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "",
+      "filesTouched": [
+        "packages/core/test/scanner.test.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T06:39:20.015Z"
+      }
+    },
+    {
+      "id": "4088ebab-1a54-4045-be48-25bbd1bf3cc1",
+      "title": "Resolve NOTE in graph-endpoints.ts",
+      "reason": "1 marker(s) in packages/server/src/graph-endpoints.ts: NOTE@212 commit is private, we can't record events from here directly",
+      "categories": [
+        "chore"
+      ],
+      "status": "pending",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "",
+      "filesTouched": [
+        "packages/server/src/graph-endpoints.ts"
+      ],
+      "impactAreas": [
+        "packages"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T06:39:20.015Z"
+      }
+    },
+    {
+      "id": "525d10be-db23-4257-9d2f-4e9f558c0064",
+      "title": "Resolve TODO in smoke.ts",
+      "reason": "1 marker(s) in scripts/smoke.ts: TODO@125 support discount codes',",
+      "categories": [
+        "enhancement"
+      ],
+      "status": "pending",
+      "origin": "bootstrapped_history",
+      "agentTool": "git-history",
+      "workDone": "",
+      "filesTouched": [
+        "scripts/smoke.ts"
+      ],
+      "impactAreas": [
+        "scripts"
+      ],
+      "milestones": [],
+      "timestamps": {
+        "createdAt": "2026-12-06T06:39:20.015Z"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "82b35010-1a6d-4e3d-831f-1ccb8cf906a0",
+      "sourceNodeId": "a59cc0b8-e98d-490c-bff0-bb1a3bb71b37",
+      "targetNodeId": "3b1f8ad6-7fff-4270-96d5-70d7386f738f",
+      "relation": "leads_to"
+    },
+    {
+      "id": "c4acbefc-a292-4f5c-bfa7-65efc176342c",
+      "sourceNodeId": "3b1f8ad6-7fff-4270-96d5-70d7386f738f",
+      "targetNodeId": "3fbf404a-4e2b-4128-ba61-a68f0e669b09",
+      "relation": "leads_to"
+    },
+    {
+      "id": "9e4b56be-5e3b-48ef-ab37-de497f7d7b1f",
+      "sourceNodeId": "3fbf404a-4e2b-4128-ba61-a68f0e669b09",
+      "targetNodeId": "9754473d-e1cf-4ba5-b412-e6c1b09ae91b",
+      "relation": "leads_to"
+    },
+    {
+      "id": "25a51933-3fb7-4c79-a3ad-7dc6ca012e37",
+      "sourceNodeId": "9754473d-e1cf-4ba5-b412-e6c1b09ae91b",
+      "targetNodeId": "f834a39a-44d0-4dfe-8a72-c2ef0640d812",
+      "relation": "leads_to"
+    },
+    {
+      "id": "186711ad-4fc6-4e34-943b-d8293086d2cd",
+      "sourceNodeId": "f834a39a-44d0-4dfe-8a72-c2ef0640d812",
+      "targetNodeId": "b70763cb-d107-4829-a4fa-d6c74783ef55",
+      "relation": "leads_to"
+    },
+    {
+      "id": "dae2121f-cf25-41aa-b8e3-fbf02984dea2",
+      "sourceNodeId": "b70763cb-d107-4829-a4fa-d6c74783ef55",
+      "targetNodeId": "7a23a1ff-128a-4758-b17a-640f8b39d987",
+      "relation": "leads_to"
+    },
+    {
+      "id": "9e146281-0b10-465c-bcff-e9c3df1410e3",
+      "sourceNodeId": "7a23a1ff-128a-4758-b17a-640f8b39d987",
+      "targetNodeId": "38324f82-d1e7-4a77-ad44-8c5883865c95",
+      "relation": "leads_to"
+    },
+    {
+      "id": "047c742a-5578-4ab5-8045-e15c6b410121",
+      "sourceNodeId": "38324f82-d1e7-4a77-ad44-8c5883865c95",
+      "targetNodeId": "01029553-da5a-4f40-8616-81df81988826",
+      "relation": "leads_to"
+    },
+    {
+      "id": "acdb371b-fe29-4854-b461-8685a0c43843",
+      "sourceNodeId": "01029553-da5a-4f40-8616-81df81988826",
+      "targetNodeId": "d4a0b6aa-2665-4b8e-82ca-366fd3104b5e",
+      "relation": "leads_to"
+    },
+    {
+      "id": "e3b031f3-867a-454f-9dda-6ec28ee58823",
+      "sourceNodeId": "d4a0b6aa-2665-4b8e-82ca-366fd3104b5e",
+      "targetNodeId": "83c3a965-5b0e-47dc-acc5-8ad204dfcc67",
+      "relation": "leads_to"
+    },
+    {
+      "id": "e718bf01-e057-4344-a324-194e946bb7f9",
+      "sourceNodeId": "83c3a965-5b0e-47dc-acc5-8ad204dfcc67",
+      "targetNodeId": "b8c545a5-22e3-43b7-b459-32938856bea9",
+      "relation": "leads_to"
+    },
+    {
+      "id": "9c6f61f5-c09e-4a22-ab7b-f7beb5504b7e",
+      "sourceNodeId": "b8c545a5-22e3-43b7-b459-32938856bea9",
+      "targetNodeId": "ed8cf3c7-55a9-488d-9db1-eaa1ff2687e3",
+      "relation": "leads_to"
+    },
+    {
+      "id": "21861e53-77bc-4aca-a28c-3be19f800c88",
+      "sourceNodeId": "ed8cf3c7-55a9-488d-9db1-eaa1ff2687e3",
+      "targetNodeId": "21edcf46-1414-47e9-a597-1e26cb32dd47",
+      "relation": "leads_to"
+    },
+    {
+      "id": "9b74cf87-5071-47fa-9217-996a223de0b0",
+      "sourceNodeId": "21edcf46-1414-47e9-a597-1e26cb32dd47",
+      "targetNodeId": "1a90d496-eebc-4523-93c5-b6d1adcc45bc",
+      "relation": "leads_to"
+    },
+    {
+      "id": "fdec95aa-6897-45ee-a7f1-b4d8bb77fa2d",
+      "sourceNodeId": "1a90d496-eebc-4523-93c5-b6d1adcc45bc",
+      "targetNodeId": "fa959bbf-e1b2-4309-9957-d678299f78a6",
+      "relation": "leads_to"
+    },
+    {
+      "id": "b53d94dc-2b12-4765-b2e5-609abe7de59d",
+      "sourceNodeId": "fa959bbf-e1b2-4309-9957-d678299f78a6",
+      "targetNodeId": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "relation": "leads_to"
+    },
+    {
+      "id": "5c9dfd6f-d0ea-4aae-9655-5dc437ace96a",
+      "sourceNodeId": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "targetNodeId": "fc6e7719-49fe-4f0f-aa3c-ce71066cf4d0",
+      "relation": "suggested_next"
+    },
+    {
+      "id": "ed6e18ea-103a-48dc-9fef-7579efd878b9",
+      "sourceNodeId": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "targetNodeId": "a5768f49-fcce-47dc-8663-1f4bc85edf32",
+      "relation": "suggested_next"
+    },
+    {
+      "id": "056070f1-bdba-4464-b541-a1305360e289",
+      "sourceNodeId": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "targetNodeId": "4088ebab-1a54-4045-be48-25bbd1bf3cc1",
+      "relation": "suggested_next"
+    },
+    {
+      "id": "f90e80e4-e3c4-4e8d-8f92-352e28fa0c99",
+      "sourceNodeId": "16e07ca5-5387-481f-9e0d-1ab201a7d428",
+      "targetNodeId": "525d10be-db23-4257-9d2f-4e9f558c0064",
+      "relation": "suggested_next"
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-06T06:55:49.898Z"
+}

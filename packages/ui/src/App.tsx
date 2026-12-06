@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { AlertTriangle, Boxes, LayoutGrid, ListTree, Network, PlugZap, GitGraph } from 'lucide-react';
 import Header from './components/Header';
 import NeuralFlow from './components/NeuralFlow';
@@ -44,92 +44,98 @@ export default function App() {
   const [graphLayout, setGraphLayout] = useState<'force' | 'hierarchical' | 'circular' | 'cluster'>('cluster');
   const [graphData, setGraphData] = useState<KnowledgeGraph | null>(null);
   
-  // Load graph data when on graph tab
-  useEffect(() => {
-    if (tab === 'graph' && data) {
-      // Convert PulseGraph data to KnowledgeGraph format
-      const nodes = new Map<string, KnowledgeNode>();
-      const edges = new Map<string, KnowledgeEdge>();
-      
-      data.nodes.forEach(node => {
-        nodes.set(node.id, {
-          id: node.id,
-          type: 'task',
-          label: node.title,
-          detail: node.reason,
-          category: node.categories[0],
-          status: node.status,
-          metadata: {
-            origin: node.origin,
-            agentTool: node.agentTool,
-            workDone: node.workDone,
-            filesTouched: node.filesTouched,
-            impactAreas: node.impactAreas,
-            milestones: node.milestones?.length ?? 0,
-            timestamps: node.timestamps,
-          },
-        });
-      });
-      
-      data.edges.forEach(edge => {
-        edges.set(edge.id, {
-          id: edge.id,
-          source: edge.sourceNodeId,
-          target: edge.targetNodeId,
-          type: edge.relation,
-          relation: edge.relation,
-          weight: 1,
-          metadata: {},
-        });
-      });
-      
-      // Apply layout to position nodes
-      const nodesArray = Array.from(nodes.values());
-      const edgesArray = Array.from(edges.values());
-      const viewportWidth = 1200;
-      const viewportHeight = 800;
-      
-      let positions: Map<string, { x: number; y: number }>;
-      
-      switch (graphLayout) {
-        case 'force':
-          positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
-          break;
-        case 'hierarchical':
-          positions = layoutHierarchical(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
-          break;
-        case 'circular':
-          // Use force layout as fallback for circular
-          positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
-          break;
-        case 'cluster':
-        default:
-          positions = layoutCluster(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
-          break;
-      }
-      
-      // Apply positions to nodes
-      positions.forEach((pos, nodeId) => {
-        const node = nodes.get(nodeId);
-        if (node) {
-          nodes.set(nodeId, { ...node, position: pos });
-        }
-      });
-      
-      setGraphData({
-        nodes,
-        edges,
+  // Create graph data from PulseGraph data - runs whenever data or layout changes
+  const createGraphData = useCallback(() => {
+    if (!data) return null;
+    
+    const nodes = new Map<string, KnowledgeNode>();
+    const edges = new Map<string, KnowledgeEdge>();
+    
+    data.nodes.forEach(node => {
+      nodes.set(node.id, {
+        id: node.id,
+        type: 'task',
+        label: node.title,
+        detail: node.reason,
+        category: node.categories[0],
+        status: node.status,
         metadata: {
-          projectName: data.project.name,
-          projectRoot: data.project.rootPath,
-          nodeCount: nodes.size,
-          edgeCount: edges.size,
-          generatedAt: new Date().toISOString(),
-          version: data.version ?? 1,
+          origin: node.origin,
+          agentTool: node.agentTool,
+          workDone: node.workDone,
+          filesTouched: node.filesTouched,
+          impactAreas: node.impactAreas,
+          milestones: node.milestones?.length ?? 0,
+          timestamps: node.timestamps,
         },
       });
+    });
+    
+    data.edges.forEach(edge => {
+      edges.set(edge.id, {
+        id: edge.id,
+        source: edge.sourceNodeId,
+        target: edge.targetNodeId,
+        type: edge.relation,
+        relation: edge.relation,
+        weight: 1,
+        metadata: {},
+      });
+    });
+    
+    // Apply layout to position nodes
+    const nodesArray = Array.from(nodes.values());
+    const edgesArray = Array.from(edges.values());
+    const viewportWidth = 1200;
+    const viewportHeight = 800;
+    
+    let positions: Map<string, { x: number; y: number }>;
+    
+    switch (graphLayout) {
+      case 'force':
+        positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+        break;
+      case 'hierarchical':
+        positions = layoutHierarchical(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+        break;
+      case 'circular':
+        positions = layoutForce(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+        break;
+      case 'cluster':
+      default:
+        positions = layoutCluster(nodesArray, edgesArray, { width: viewportWidth, height: viewportHeight });
+        break;
     }
-  }, [tab, data, graphLayout]);
+    
+    // Apply positions to nodes
+    positions.forEach((pos, nodeId) => {
+      const node = nodes.get(nodeId);
+      if (node) {
+        nodes.set(nodeId, { ...node, position: pos });
+      }
+    });
+    
+    return {
+      nodes,
+      edges,
+      metadata: {
+        projectName: data.project.name,
+        projectRoot: data.project.rootPath,
+        nodeCount: nodes.size,
+        edgeCount: edges.size,
+        generatedAt: new Date().toISOString(),
+        version: data.version ?? 1,
+      },
+    };
+  }, [data, graphLayout]);
+  
+  // Create/update graph data whenever data or layout changes
+  useEffect(() => {
+    const graph = createGraphData();
+    if (graph) {
+      setGraphData(graph);
+    }
+  }, [createGraphData]);
 
   const selected = useMemo(
     () => (selectedId ? data?.nodes.find((node) => node.id === selectedId) ?? null : null),
