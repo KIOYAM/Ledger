@@ -29,10 +29,16 @@ CLI is pre-bundled, so there is no build step and no TypeScript at runtime.
 ### From source
 
 ```bash
+npm install -g github:KIOYAM/Ledger   # installs, then builds the CLI + dashboard
+pulsegraph ui
+```
+
+Or clone it:
+
+```bash
 git clone https://github.com/KIOYAM/Ledger.git pulsegraph
 cd pulsegraph
-npm install
-npm run build
+npm install        # the prepare script builds every package
 node bin/pulsegraph.mjs ui
 ```
 
