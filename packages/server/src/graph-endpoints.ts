@@ -11,12 +11,18 @@
  * - WS /api/graph/live - WebSocket for live updates
  */
 
+import { createRequire } from 'node:module';
 import { type Request, type Response, type NextFunction, Router } from 'express';
 import { GraphEngine } from '@pulsegraph/core';
 import { PulseGraphStorage } from '@pulsegraph/core';
 import { z } from 'zod';
 
 const router = Router();
+
+// `ws` is an optional extra, loaded at runtime only when it is installed. The
+// ESM bundle has no `require`, so borrow Node's. SSE is the supported live
+// transport; a missing `ws` must stay silent instead of warning on every start.
+const requireOptional = createRequire(import.meta.url);
 
 // Validation schemas
 const AnalyzeInputSchema = z.object({
@@ -99,7 +105,7 @@ const wsConnections = new Map<string, Set<any>>();
 
 function setupWebSocket(server: any): void {
   try {
-    const WebSocket = require('ws');
+    const WebSocket = requireOptional('ws');
     wss = new WebSocket.Server({ noServer: true });
 
     server.on('upgrade', (request: any, socket: any, head: any) => {
@@ -131,7 +137,10 @@ function setupWebSocket(server: any): void {
       ws.send(JSON.stringify({ type: 'connected', projectRoot }));
     });
   } catch (error) {
-    console.warn('WebSocket server not available:', error instanceof Error ? error.message : String(error));
+    const code = (error as NodeJS.ErrnoException)?.code;
+    if (code !== 'MODULE_NOT_FOUND') {
+      console.warn('WebSocket server not available:', error instanceof Error ? error.message : String(error));
+    }
   }
 }
 

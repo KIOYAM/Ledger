@@ -217,11 +217,13 @@ export function buildGraphFromEvents(
             metadata: {},
           });
         }
-        break;
-      }
 
-      case 'TASK_COMPLETED': {
-        for (const created of event.payload.createdNodes) {
+        // A completed task can branch: the same event carries the suggested
+        // next tasks and their edges. This lived in a second `case
+        // 'TASK_COMPLETED'` that could never run, so auto-created follow-up
+        // tasks were missing from the knowledge graph.
+        const completed = event.type === 'TASK_COMPLETED' ? event.payload : null;
+        for (const created of completed?.createdNodes ?? []) {
           const knowledgeNode: KnowledgeNode = {
             id: created.id,
             type: 'task',
@@ -239,7 +241,7 @@ export function buildGraphFromEvents(
           };
           nodes.set(created.id, knowledgeNode);
         }
-        for (const edge of event.payload.createdEdges) {
+        for (const edge of completed?.createdEdges ?? []) {
           edges.set(edge.id, {
             id: edge.id,
             source: edge.sourceNodeId,
