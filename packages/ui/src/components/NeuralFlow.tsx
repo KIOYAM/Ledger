@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   Controls,
@@ -8,10 +8,11 @@ import {
   type Edge as FlowEdge,
   type Node as FlowNode,
   type NodeTypes,
+  type ReactFlowInstance,
 } from '@xyflow/react';
 import { ArrowDownUp, ArrowRightLeft, MousePointerClick, Network } from 'lucide-react';
 import type { GraphEdge, TaskNode, TaskStatus } from '../types';
-import { layoutGraph, type LayoutDirection } from '../lib/layout';
+import { layoutGraph, NODE_HEIGHT, NODE_WIDTH, type LayoutDirection } from '../lib/layout';
 import { CATEGORY_META, MIXED_META, RELATION_META, STATUS_META } from '../lib/meta';
 import TaskNodeCard, { StatusGlyph, type TaskNodeData } from './TaskNodeCard';
 
@@ -30,6 +31,10 @@ const CATEGORY_LEGEND: Array<{ label: string; color: string }> = [
 
 const STATUS_LEGEND: TaskStatus[] = ['pending', 'in_progress', 'awaiting_proof', 'completed'];
 
+/** Smallest zoom at which a card's title is still readable. */
+const READABLE_ZOOM = 0.78;
+const FIT_PADDING = 40;
+
 export interface NeuralFlowProps {
   nodes: TaskNode[];
   edges: GraphEdge[];
@@ -39,6 +44,8 @@ export interface NeuralFlowProps {
 
 export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: NeuralFlowProps) {
   const [direction, setDirection] = useState<LayoutDirection>('LR');
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const [instance, setInstance] = useState<ReactFlowInstance<FlowNode, FlowEdge> | null>(null);
 
   const positioned = useMemo(() => layoutGraph(nodes, edges, direction), [nodes, edges, direction]);
 
@@ -95,18 +102,68 @@ export default function NeuralFlow({ nodes, edges, selectedId, onSelect }: Neura
 
   const handleNodeClick = useCallback((_: unknown, node: FlowNode) => onSelect(node.id), [onSelect]);
 
+  // React Flow's `fitView` + `minZoom` combination clamps the zoom but keeps the
+  // translate computed for the unclamped fit, which parked wide graphs entirely
+  // off-screen on first paint. Fit the graph ourselves: centre it when it fits at
+  // a readable zoom, otherwise pin its top-left corner inside the viewport and
+  // let the minimap carry the overview.
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper || !instance || positioned.length === 0) return;
+
+    const fitToBounds = () => {
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const { position } of positioned) {
+        minX = Math.min(minX, position.x);
+        minY = Math.min(minY, position.y);
+        maxX = Math.max(maxX, position.x + NODE_WIDTH);
+        maxY = Math.max(maxY, position.y + NODE_HEIGHT);
+      }
+
+      const boundsWidth = Math.max(1, maxX - minX);
+      const boundsHeight = Math.max(1, maxY - minY);
+      const fitZoom = Math.min(
+        (width - FIT_PADDING * 2) / boundsWidth,
+        (height - FIT_PADDING * 2) / boundsHeight,
+        1
+      );
+      const zoom = Math.max(fitZoom, READABLE_ZOOM);
+      const centreX = -(minX + boundsWidth / 2) * zoom + width / 2;
+      const centreY = -(minY + boundsHeight / 2) * zoom + height / 2;
+      const fits = fitZoom >= READABLE_ZOOM;
+
+      instance.setViewport(
+        {
+          x: fits ? centreX : Math.max(centreX, -minX * zoom + FIT_PADDING),
+          y: fits ? centreY : Math.max(centreY, -minY * zoom + FIT_PADDING),
+          zoom,
+        },
+        { duration: 0 }
+      );
+    };
+
+    fitToBounds();
+    const observer = new ResizeObserver(fitToBounds);
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, [positioned, instance]);
+
   return (
-    <div className="relative h-full w-full">
+    <div ref={wrapperRef} className="relative h-full w-full">
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={nodeTypes}
         onNodeClick={handleNodeClick}
-        fitView
-        // 21-node chains are wider than any viewport. Fitting all of them
-        // shrinks labels to 7px, which is not information. Floor the fit at a
-        // readable card size and let the minimap carry the overview.
-        fitViewOptions={{ padding: 0.1, maxZoom: 1, minZoom: 0.78 }}
+        onInit={setInstance}
+        defaultViewport={{ x: 0, y: 0, zoom: READABLE_ZOOM }}
         minZoom={0.12}
         maxZoom={1.6}
         proOptions={{ hideAttribution: true }}

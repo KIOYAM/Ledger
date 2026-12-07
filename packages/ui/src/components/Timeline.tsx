@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowUpRight, Bot, CheckCircle2, Clock, GitMerge, PlayCircle } from 'lucide-react';
 import type { TaskCategory, TaskNode } from '../types';
-import { accentFor, categoryLabel, STATUS_META } from '../lib/meta';
+import { accentFor, categoryLabel, MIXED_META, RECORD_META, STATUS_META } from '../lib/meta';
 import { dayKey, formatDayHeading, formatDuration, formatTime } from '../lib/format';
 
 type EventKind = 'started' | 'completed' | 'pushed';
@@ -18,10 +18,12 @@ interface TimelineEvent {
   durationMs?: number;
 }
 
+// Kind colours come from the shared palette so a timeline dot matches the same
+// event everywhere else, instead of drifting to its own near-miss greens.
 const KIND_META: Record<EventKind, { label: string; color: string; icon: typeof PlayCircle }> = {
-  started: { label: 'started', color: '#38bdf8', icon: PlayCircle },
-  completed: { label: 'completed', color: '#34d399', icon: CheckCircle2 },
-  pushed: { label: 'pushed', color: '#a855f7', icon: GitMerge },
+  started: { label: 'started', color: RECORD_META.started.color, icon: PlayCircle },
+  completed: { label: 'completed', color: RECORD_META.completed.color, icon: CheckCircle2 },
+  pushed: { label: 'pushed', color: MIXED_META.color, icon: GitMerge },
 };
 
 export interface TimelineProps {

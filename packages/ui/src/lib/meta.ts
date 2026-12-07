@@ -62,6 +62,12 @@ export const STATUS_META: Record<TaskStatus, StatusMeta> = {
   completed: { label: 'Completed', color: '#22c55e', tint: 'rgba(34,197,94,0.10)', dashed: false },
 };
 
+/** Timestamped activity events, keyed to the hue of the state they record. */
+export const RECORD_META = {
+  started: { label: 'started', color: STATUS_META.in_progress.color },
+  completed: { label: 'completed', color: STATUS_META.completed.color },
+} as const;
+
 export const ORIGIN_META: Record<TaskOrigin, { label: string; color: string }> = {
   live_agent: { label: 'Live agent', color: '#38bdf8' },
   bootstrapped_history: { label: 'Bootstrapped', color: '#94a3b8' },
